@@ -5,7 +5,11 @@ Pre-registro `nucleo/04` §7 Fase 1. Puntua el estado "sin EPP" a nivel PERSONA 
 
   E-IND — `spatial_absence` aplicado offline sobre detecciones positivas
           (person + helmet/vest), con la region del pattern set desplegado
-          `cr01_cr02_v2`. Es literalmente lo que hace la plataforma.
+          `cr01_cr02_v2` y el mismo criterio del centro. A diferencia de la plataforma,
+          un EPP puede cubrir a varias personas (sin el matching 1:1) y no se aplica el
+          area minima de persona (400 px2; E-DIR tampoco la aplica). Medido el 2026-12-20
+          con la regla de la plataforma: no cambia ninguna lectura de PER-01 a PER-03
+          (repo docs: operacion/datos/regiones-espaciales-2026-12/).
   E-DIR — la deteccion de la variante ES la prediccion de persona-en-violacion; se
           matchea por IoU contra la persona del GT.
 
