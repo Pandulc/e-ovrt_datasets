@@ -1,101 +1,67 @@
-# Scripts de descarga — v2
+# Bajar las imágenes
 
-## Recrear las imágenes de los bancos desde su fuente (✎ 2026-10-27)
-
-Los bancos de imágenes **no son datasets modificados**: `bench_v3.json`, sus estratos y los JSON
-curados de obra son anotaciones y listas versionadas en git que apuntan a las imágenes
-**originales, sin tocar**. Para reproducir una medición en otra máquina alcanza con bajar cada
-fuente con su script y verificar las imágenes por huella: si coinciden byte a byte, son las
+Las imágenes no están en git porque son de terceros. Cada fuente se baja con su script y después se comprueba que son las
 mismas con las que se midió.
 
-| Fuente | Qué usa | Script | Clave | Verificación (desde la raíz del repo) |
+| Fuente | Script | Clave | Tamaño | Para qué hace falta |
 |---|---|---|---|---|
-| CHV | estrato `chv` de bench_v3 (1.330) | `download_chv.sh` | no | `sha256sum -c datasets/registry/bench_v3_imagenes.sha256` |
-| SHEL5K | estrato `shel5k` de bench_v3 (5.000) | `download_shel5k.sh` | no | ídem |
-| construction_site_safety **v27** | estrato `bench_obra` (147 curadas) y las carpetas `valid`/`test` completas (114 + 82) | `download_construction_site_safety.sh` | `ROBOFLOW_API_KEY` | ídem + `sha256sum -c datasets/registry/imagenes_obra_y_mocs.sha256` |
-| MOCS (copia Roboflow `mocs-bowib` v1) | piloto de clase nueva, `valid` (151) | `download_mocs.sh` | `ROBOFLOW_API_KEY` | `sha256sum -c datasets/registry/imagenes_obra_y_mocs.sha256` |
+| CHV | `download_chv.sh` | no | 440 MB | `bench_v3`, el banco de imágenes |
+| SHEL5K | `download_shel5k.sh` | no | 1,3 GB | `bench_v3` |
+| Construction Site Safety, versión 27 | `download_construction_site_safety.sh` | de Roboflow | 157 MB | la parte de obra de `bench_v3` y el ajuste fino |
+| PPE Siabar, versión 1 | `download_ppe_siabar.sh` | de Roboflow | 103 MB | el ajuste fino |
+| MOCS, una copia de Roboflow | `download_mocs.sh` | de Roboflow | — | una prueba piloto con una clase nueva |
 
-- **La clave de Roboflow** es personal y gratuita: se crea una cuenta en roboflow.com y se copia
-  la *Private API Key* de la configuración del workspace. No se commitea.
-- **La estructura de `bench_v3`** se verifica sin escribir nada:
-  `python3 datasets/scripts/curate/build_bench_strata.py --verify` (estratos byte a byte contra el
-  manifiesto).
-- **Si una imagen no coincide** (la fuente cambió o el export se regeneró distinto), no se mide
-  con ella: se usa la copia de respaldo del equipo, que se pasa por un canal privado y nunca se
-  publica, y se declara la diferencia.
-- **Los videos** del banco temporal no se recrean desde la fuente: los clips del rodaje propio
-  están en la carpeta de evidencia, y los recortes de internet no se pueden regenerar byte a byte
-  (la plataforma de origen recodifica). Se verifican contra
-  `datasets/processed/clip_bench/manifest.yaml`.
+Qué anota cada una está en [las fuentes de imágenes](../../documentation/datasets_reference.md), y con qué licencia se usa, en el
+[registro de licencias](../../registry/license_registry.md).
 
----
+## Bajarlas
 
-Scripts activos para los datasets seleccionados en el pipeline v2. Scripts de datasets v1 (SH17, Construction-PPE) están en [`legacy/scripts/download/`](../../../legacy/scripts/download/). El downloader de SHEL5K **volvió acá** el 2026-08-19 (estaba archivado en `legacy/` desde la era v1): SHEL5K es fuente canonical_v2 y estrato de bench_v3.
-
-## Datasets v2 activos
-
-### construction_site_safety
-
-```bash
-ROBOFLOW_API_KEY=<key> datasets/scripts/download/download_construction_site_safety.sh
-```
-
-Descarga vía Roboflow API. Requiere `ROBOFLOW_API_KEY`. Baja la **v27** (la versión por defecto
-hasta el 2026-10-27 era la 3, que no existe: la que se usó siempre es la 27, ver `download_log.md`).
-
-### mocs — copia Roboflow de MOCS
-
-```bash
-ROBOFLOW_API_KEY=<key> datasets/scripts/download/download_mocs.sh
-```
-
-Descarga vía Roboflow API (`mocs/mocs-bowib`, v1, COCO). Solo para el piloto de clase nueva; uso
-evaluativo, sin redistribución (`license_registry.md`).
-
-### chv — Color Helmet and Vest
+Desde la raíz del repositorio, con `curl`, `unzip` y `python3` instalados:
 
 ```bash
 datasets/scripts/download/download_chv.sh
-```
-
-Descarga directa. Sin credenciales requeridas. Requiere `unzip` para extraer.
-
-### ppe_siabar
-
-```bash
-ROBOFLOW_API_KEY=<key> datasets/scripts/download/download_ppe_siabar.sh
-```
-
-Descarga vía Roboflow API. Requiere `ROBOFLOW_API_KEY`.
-
-### shel5k
-
-```bash
 datasets/scripts/download/download_shel5k.sh
+
+export ROBOFLOW_API_KEY=<clave>
+datasets/scripts/download/download_construction_site_safety.sh
+datasets/scripts/download/download_ppe_siabar.sh
+datasets/scripts/download/download_mocs.sh
 ```
 
-Descarga desde Mendeley Data (zip público con verificación sha256). Sin credenciales requeridas.
+Cada script deja el archivo comprimido y las imágenes en `datasets/raw/<fuente>/`. Si el archivo ya está, no lo vuelve a bajar.
 
-### construction_safety_hardhat (descartado — URL inválida)
+La clave de Roboflow es personal y gratuita: se crea una cuenta en roboflow.com y se copia la *Private API Key* de la
+configuración del espacio de trabajo. No se escribe en ningún archivo del repositorio.
 
-```python
-# legacy/scripts/download/download_construction_safety_hardhat.py
-```
-
-Script archivado en `legacy/` — el dataset no es accesible (URL de Kaggle inválida, nunca se descargó). Conservado como referencia.
-
-## Después de descargar
-
-Validar la descarga:
+## Comprobarlas
 
 ```bash
-datasets/scripts/validate/summarize_raw_dataset.sh
+# las 6.477 imágenes de bench_v3
+sha256sum -c --quiet datasets/registry/bench_v3_imagenes.sha256
+
+# las partes `val` y `test` completas de Construction Site Safety, y las 151 imágenes que se usan de MOCS
+sha256sum -c --quiet datasets/registry/imagenes_obra_y_mocs.sha256
 ```
 
-Convertir a canonical_v2:
+Si no muestra nada, está todo igual. El banco no modifica las imágenes: `bench_v3.json` es una lista de anotaciones que apunta a
+los archivos originales, así que alcanza con que coincidan para repetir una medición.
 
-```bash
-python3 datasets/scripts/convert/convert_datasets.py \
-    --datasets construction_site_safety chv ppe_siabar shel5k \
-    --views canonical_v2
-```
+**Si una imagen no coincide, no se mide con ella.** Puede pasar si la fuente volvió a generar el archivo. El equipo conserva una
+copia de respaldo, que no se publica; si se usa, se declara la diferencia.
+
+Para PPE Siabar no hay una lista por imagen: se compara la huella del archivo comprimido, que el script muestra al terminar, con
+la del [registro de descargas](../../registry/download_log.md).
+
+## Lo que sigue
+
+1. [Revisar la descarga](../validate/README.md).
+2. [Convertir las anotaciones al vocabulario común](../../documentation/guia_conversiones.md).
+
+## Los videos
+
+No se bajan con estos scripts. Dónde están los clips propios y de dónde salen los de internet se explica en
+[material de video](https://github.com/simonll4/e-ovrt-vdp/blob/main/evidencia/material-de-video.md). La huella de cada uno está en
+`datasets/processed/clip_bench/manifest.yaml`. Los de internet no se pueden volver a generar idénticos desde su fuente, porque
+la plataforma los recodifica.
+
+Los scripts de las fuentes que dejaron de usarse están en [`legacy/scripts/download/`](../../../legacy/scripts/download/).

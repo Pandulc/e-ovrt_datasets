@@ -1,112 +1,108 @@
-# Laboratorio de Ground Truth en Video (`datasets-videos/`)
+# Laboratorio de anotación de video
 
-Flujo de adquisición de anotaciones temporales en video mediante CVAT. GT de
-salida: **`clip_gt.v2`** (episodios de violación CR-01/CR-02 en milisegundos —
-no frame-level, no COCO). Spec completo:
-`docs/_archive/superpowers/specs/2026-07-11-video-gt-lab-design.md`.
+Acá se anota cada video: se parte de una grabación y se llega a la lista de tramos en que alguien está sin casco (CR-01) o
+sin chaleco (CR-02). Esos tramos se llaman *episodios*. Cuando un clip está listo se copia al
+[banco de video](../datasets/registry/clip_bench.md), que vive en `datasets/processed/clip_bench/`.
 
-## Estructura
-
-- `raw/` — videos fuente (cualquier formato/fps/codec)
-- `clips/` — videos normalizados a CFR 30fps sin audio + `<clip_id>.info.json`
-- `preann/` — pre-anotaciones de media-plane (GDINO-base) + preview MP4, descartables
-- `corrected/` — anotaciones CVAT corregidas (CVAT XML 1.1, staging)
-- `gt/` — `clip_gt.v2` derivado (episodios en ms)
-- `<clip_id>.clip.yaml` — **la ficha de cada clip, en la raíz de este directorio**
-
-### Los `.clip.yaml` viven en la raíz, y no es negociable
-
-Están sueltos acá y no en un subdirectorio porque **dos consumidores los buscan
-exactamente en esta ruta**:
-
-| Consumidor | Cómo los busca |
+| Si querés… | Andá a |
 |---|---|
-| `datasets/scripts/bench/promote_clip.py` | `<lab>/<clip_id>.clip.yaml`, y está en su lista de archivos **obligatorios** |
-| Consola web (`webconsole/backend/.../clips/`) | `videos_dir.glob("*.clip.yaml")`, **no recursivo**; y escribe los nuevos en esta misma raíz |
+| saber qué clips tiene el banco, cuántos episodios y con qué límites | [`clip_bench.md`](../datasets/registry/clip_bench.md) |
+| corregir un clip en CVAT, paso a paso | [`GUIA-CVAT.md`](GUIA-CVAT.md) |
+| saber con qué criterio se anota | [`docs/etiquetado-cvat.md`](docs/etiquetado-cvat.md) |
+| leer el diseño original del laboratorio, de julio de 2026 (archivo) | [`video-gt-lab-design`](../docs/_archive/superpowers/specs/2026-07-11-video-gt-lab-design.md) |
 
-Moverlos a una carpeta rompe la promoción al banco y la vista de Clips de la
-consola. Si alguna vez hay que reorganizarlos, hay que tocar los dos repos y sus
-tests a la vez.
+## Qué hay en la carpeta
 
-### Qué contiene la ficha y para qué sirve cada campo
+En git están las fichas y las guías. Los videos no, porque muestran personas y son archivos grandes; tampoco los pasos
+intermedios. La anotación final de cada clip está en el banco, y esa sí se versiona.
+
+| Carpeta o archivo | Qué tiene | En git |
+|---|---|---|
+| `<clip_id>.clip.yaml` | la ficha de cada clip, suelta en esta carpeta | sí |
+| `docs/` | los criterios de anotación y los documentos del rodaje | sí |
+| `raw/` | los videos como se grabaron, en cualquier formato | no |
+| `clips/` | los videos preparados y sus datos técnicos, `<clip_id>.info.json` | no |
+| `preann/` | la primera anotación, automática, y un video para mirarla | no |
+| `corrected/` | la anotación corregida por una persona en CVAT | no |
+| `gt/` | los episodios calculados, en formato `clip_gt.v2` | no |
+| `review/` | los cuadros que se extraen para volver a mirar un clip | no |
+
+### Por qué las fichas están sueltas
+
+Dos programas las buscan exactamente en esta carpeta. Moverlas a una subcarpeta rompe los dos:
+
+| Quién | Cómo las busca |
+|---|---|
+| `datasets/scripts/bench/promote_clip.py` | `<clip_id>.clip.yaml`; sin la ficha no copia el clip al banco |
+| La consola web de [e-ovrt_experimental-setup](https://github.com/simonll4/e-ovrt_experimental-setup) | todas las `*.clip.yaml`, sin entrar en subcarpetas; y escribe acá las nuevas |
+
+### Qué dice la ficha
 
 ```yaml
-clip_id: v01_c01      # identidad del clip
-block: B              # A = rodaje propio guionado | B = obra real
-scenario: P5          # caso del shot-list (doc 59)
-source_id: v01_c01    # CLAVE DE MATCHEO — ver abajo
-level: scene          # scene | subject: cómo se agrupan los episodios
-master: raw/1.1.mp4   # de qué video salió (clave extra, la usa la consola)
+clip_id: v01_c01      # nombre del clip
+block: B              # A = rodaje propio, con guion | B = obra real
+scenario: P5          # qué pasa en el clip: la tabla está en clip_bench.md, punto 1
+source_id: v01_c01    # con este nombre se cruzan alertas y episodios (ver abajo)
+level: scene          # scene | subject: episodios de toda la escena o de cada persona
+master: raw/1.1.mp4   # de qué video salió; lo usa la consola
 ```
 
-`derive_clip_gt.py` **exige solo `clip_id`, `block` y `scenario`**; el resto tiene
-default y las claves extra (`master`, `episode_draft`) se toleran y no se filtran
-al GT. Sin esta ficha el script no corre, por más que la anotación de CVAT esté
-perfecta.
+`derive_clip_gt.py` exige solo `clip_id`, `block` y `scenario`. Lo demás tiene un valor por defecto, y las claves que no
+conoce (`master`, `episode_draft`) las ignora. Sin ficha no corre.
 
-**El campo que carga el peso es `source_id`.** Es la clave con la que el evaluador
-cruza las alertas contra el GT: hace `alert.source_id == episode.source_id`. Si no
-coincide, ninguna alerta matchea con ningún episodio — todas cuentan como falsos
-positivos y todos los episodios como perdidos. Los resultados salen catastróficos y
-la causa es un string. La corrida del bench configura su fuente con este valor
-(`ingest.config.source_id`).
+**El campo que más pesa es `source_id`.** Una alerta solo se compara con un episodio si los dos tienen el mismo `source_id`.
+Si no coinciden, todas las alertas cuentan como falsas y todos los episodios como perdidos, aunque la plataforma haya
+funcionado bien. Por eso la corrida que mide el clip tiene que usar este mismo valor (`ingest.config.source_id`).
 
-Los demás campos son para poder **leer** los resultados después: `block` separa
-material real de guionado, `scenario` deja decir "los P2 fallan" en vez de mirar un
-promedio ciego, y `level` define si los episodios se agrupan por escena o por
-persona. Todo eso se copia dentro del `clip_gt.v2`, así que un archivo de GT se
-explica solo meses después.
+Los otros campos sirven para leer los resultados: `block` separa la obra real del rodaje, `scenario` permite ver en qué
+situación falla, y `level` dice si los episodios se agrupan por escena o por persona. Todo se copia al archivo de episodios.
 
-### Lote de internet: el clip ES el master, sin recortar
+### Los clips de obra real
 
-Los 14 clips `v01_c01`…`v10_c01` vienen del lote de internet (doc 58 §B.2.1) y
-**no se recortan** (doc 59 §6): se usan enteros como material soak para medir FAR.
-Recortarlos solo tiraría tiempo negativo, que es justo lo que hay que acumular.
-Por eso sus fichas dicen `NO regenerar desde la consola`: la herramienta de recorte
-es para el material del rodaje propio, donde se filman 33 s a propósito para
-extraer los 20 buenos.
+Los clips `v01_c01` a `v10_c01` son tramos de videos de un canal público de YouTube, que se citan y
+[no se redistribuyen](../datasets/registry/license_registry.md). En el laboratorio se usan enteros: el tiempo en que todos
+cumplen también mide, porque ahí toda alerta es falsa. Por eso las fichas de los que están en el banco dicen `NO regenerar
+desde la consola`: la herramienta de recorte es para el rodaje propio.
 
-Trece son de cumplimiento (`scenario: P5`) y el GT los marcará `negative: true` solo
-con que la corrección en CVAT no deje ningún episodio. El único con una infracción
-real es **`v04_c01`** (`scenario: P8`): CR-01 espontáneo nocturno, con el evento a
-t≈6 s — ya por encima de los 3,5 s de pre-roll que exige medir el TTFD, así que
-tampoco necesita re-ventaneo.
+Trece están en el banco, todos corregidos por una persona:
 
-> ✎ **2026-08-06 — el GT humano desmintió parte del párrafo anterior (doc 102).**
-> De los 3 anotados: `v04_c01` es **P1, no P8** (un episodio, onset real 3,97 s —
-> igual sobre el pre-roll), y `v06_c01` **NO salió negativo** (P5→**P2**: 1 episodio
-> CR-02 de 13,1 s en 342,4 s) ⇒ no es soak y el banco sigue con 0 clips soak.
-> `v10_c01` sí confirmó P5. La clasificación de los 11 sin anotar sigue siendo
-> expectativa, no un hecho.
->
-> ✎ **2026-08-07 — anotados 5 de 14, y la cuenta de aciertos de la curación cerró en
-> 1 de 5** (docs 108 y 110). Se sumaron `v04_c02` (P5→**P6**: un sujeto sostiene CR-01 y
-> CR-02 a la vez, nocturno) y `v03_c02` (**negativo**, diurno, 104,9 s). Además
-> `v06_c01` volvió a **P5 negativo** —su episodio CR-02 era error de anotación, corregido
-> con firma— y con eso **sí es el clip soak del banco**, el único (habilita FAR/hora).
->
-> ✎ **2026-08-09 — EL LOTE QUEDÓ CERRADO: 13 de 14 con GT** (doc 111). Entraron los 8
-> restantes: 2 positivos CR-01 (`v01_c02` evaluable; `v01_c01` censurado por A1) y 6
-> negativos (`v04_c03` = el único negativo nocturno del banco). **`v08_c01` NO se anota
-> — exclusión declarada con causa** (bloque `excluded:` en su ficha; doc 57 §7.6).
-> Curación acumulada: **7 de 13**. Las anotaciones versionadas del banco son la fuente
-> de verdad (registry §2.2); los exports de CVAT de clips corregidos vienen sin las
-> correcciones y se verifica con `apply_attribute_corrections.py --check`.
+- dos tienen un episodio sin casco: `v01_c02` y `v04_c01`;
+- once son negativos, sin ningún episodio. `v06_c01`, de más de seis minutos, es el único que sirve para calcular falsas
+  alarmas por hora;
+- tres son nocturnos: `v04_c01`, `v04_c02` y `v04_c03`.
 
-## Pipeline
+El que falta, `v08_c01`, quedó afuera por decisión; la causa está en su ficha (`excluded_reason`). Las fichas
+`video02_clip07`, `video15_clip01`, `video16_clip10` y `video16_clip14` son de un piloto de julio de 2026 y tampoco están en
+el banco: [por qué](../datasets/processed/clip_bench/_retired/piloto_2026-07-18/MOTIVO.md).
 
-### Etapa 0 — Normalización (`prepare_clip.sh`)
+**La anotación que vale es la del banco, no la de CVAT.** Después de anotar se corrigieron algunos clips, con firma y motivo
+en su ficha, y esas correcciones no vuelven a CVAT. Un clip corregido que se exporta de nuevo llega sin ellas. Para
+comprobarlo, `apply_attribute_corrections.py --check` y `apply_identity_corrections.py --check`
+([punto 2.2 de la ficha del banco](../datasets/registry/clip_bench.md)).
+
+## Las etapas
+
+Los comandos se corren desde la raíz del repositorio, salvo la etapa 1.
+
+### Etapa 0: preparar el clip
 
 ```bash
-datasets/scripts/videogt/prepare_clip.sh <input_video> <clip_id> [--ss T] [--to T] [--fps N] [--scale WxH]
+datasets/scripts/videogt/prepare_clip.sh <video> <clip_id> [--ss T] [--to T] [--fps N] [--scale WxH]
 ```
 
-Recorta, re-encodea a CFR (fps entero, default 30) sin audio y calcula el
-sha256. `clip_id` solo admite `[A-Za-z0-9_-]`. Emite `clips/<clip_id>.mp4` +
-`clips/<clip_id>.info.json`. Todo lo que entra a CVAT pasa por acá — nunca se
-anota sobre el video fuente.
+Recorta el video, lo deja con una cantidad fija de cuadros por segundo (30 si no se indica otra), le saca el audio y calcula
+su huella (sha256). Necesita `ffmpeg`. El nombre del clip solo admite letras, números, `_` y `-`. Escribe
+`clips/<clip_id>.mp4` y `clips/<clip_id>.info.json`.
 
-### Etapa 1 — Pre-anotación (media-plane, ya implementada)
+**`--to` es cuánto dura el recorte, no en qué segundo termina.** Para quedarse con lo que va del segundo 10 al 15 se escribe
+`--ss 10 --to 5`. Con `--ss 10 --to 15` sale un clip de 15 segundos, sin ningún aviso.
+
+Nunca se anota sobre el video original: los de celular tienen cuadros por segundo variables, y con eso no se puede pasar de
+número de cuadro a tiempo.
+
+### Etapa 1: primera anotación, automática
+
+La hace el [plano de medios](https://github.com/simonll4/e-ovrt_media-plane), en una máquina con GPU:
 
 ```bash
 cd ../e-ovrt_media-plane
@@ -114,109 +110,84 @@ python -m eovrt_media.tools.preannotate_video <clip_id>.mp4 \
   --out <clip_id>.xml [--preview] [--sample-fps 10] [--device cuda]
 ```
 
-GDINO-base + ByteTrack sobre cajas de persona, con `has_helmet`/`has_vest`
-inicializados por asociación espacial. Emite CVAT for video 1.1.
+Detecta a las personas con Grounding DINO base, les pone una trayectoria con ByteTrack y propone si llevan casco y chaleco.
+Escribe un archivo que CVAT puede importar («CVAT for video 1.1»).
 
-### Etapa 2 — Corrección humana en CVAT
+### Etapa 2: corrección en CVAT
 
-1. Crear task en CVAT con `clips/<clip_id>.mp4` y cargar la config de labels
-   de `datasets/scripts/videogt/cvat_labels.json` (label `person`; atributos
-   `has_helmet`/`has_vest` tipo radio, valores `unknown`/`true`/`false`,
-   default `unknown` — un checkbox sin tocar NUNCA debe fabricar una
-   violación).
-2. **Upload annotations** del XML de pre-anotación ("CVAT for video 1.1"). No
-   hay job de "Ground Truth" ni formato JSONL de por medio.
-3. Corregir bboxes/tracks y resolver cada atributo (`unknown` → `true`/`false`
-   según lo visto) siguiendo el protocolo §5 del spec.
-4. Exportar como **CVAT for video 1.1** → guardar en `corrected/<clip_id>.xml`.
+1. Crear la tarea con `clips/<clip_id>.mp4` y las etiquetas de `datasets/scripts/videogt/cvat_labels.json`: una etiqueta,
+   `person`, con dos atributos, `has_helmet` y `has_vest`, que valen `unknown`, `true` o `false`. El valor inicial es
+   `unknown`: lo que nadie tocó nunca se convierte en una infracción.
+2. Importar la anotación de la etapa 1 (**Upload annotations**, «CVAT for video 1.1»).
+3. Corregir cajas y trayectorias, y pasar cada atributo a `true` o `false` según lo que se ve, con los
+   [criterios de anotación](docs/etiquetado-cvat.md).
+4. Exportar la tarea en el mismo formato y guardarla en `corrected/<clip_id>.xml`.
 
-### Etapa 3 — Derivación
+Si se exporta el **proyecto** entero en lugar de una tarea, hay que separarlo antes con
+`datasets/scripts/videogt/split_cvat_project.py`: en ese archivo los cuadros se numeran de corrido, y sin separarlo todos los
+clips salen sin episodios y sin ningún aviso.
 
-Requiere además `<clip_id>.clip.yaml` con metadata no inferible del video
-(`clip_id`, `block`, `scenario`, `level`, `recording`, `annotation` — §4.2, y
-opcionalmente `source_id` si la fuente del bench no coincide con el `clip_id`).
+### Etapa 3: calcular los episodios
+
+Si la ficha tiene decisiones firmadas, primero se aplican, en este orden: `apply_adjudications.py`,
+`apply_identity_corrections.py` y `apply_attribute_corrections.py`, los tres en `datasets/scripts/videogt/`. Después:
 
 ```bash
 python3 datasets/scripts/videogt/derive_clip_gt.py \
-  --xml corrected/<clip_id>.xml --clip-yaml <clip_id>.clip.yaml \
-  --info clips/<clip_id>.info.json --out gt/<clip_id>.json \
+  --xml datasets-videos/corrected/<clip_id>.xml \
+  --clip-yaml datasets-videos/<clip_id>.clip.yaml \
+  --info datasets-videos/clips/<clip_id>.info.json \
+  --out datasets-videos/gt/<clip_id>.json \
   [--pattern-set "CR-01=4000,CR-02=7000"] [--allow-empty]
 ```
 
-El default del `--pattern-set` (CR-01=4000, CR-02=7000 ms) está alineado con el
-pattern set oficial del motor (`cr01_cr02_v2`, Tabla D.4). Si la corrida usa otro
-pattern set, pasá el mismo acá: productor y evaluador deben clasificar
-episodio/sub-umbral con los MISMOS umbrales (el GT graba los suyos en
-`provenance.pattern_set_ms` y el evaluador los usa).
+Una falta es un episodio si dura al menos 4 s sin casco o 7 s sin chaleco. Son los mismos tiempos de la regla que usa la
+plataforma, `cr01_cr02_v2`; si una corrida usa otra regla, hay que pasar sus tiempos en `--pattern-set`, y quedan guardados
+en el archivo. Las faltas más cortas también se guardan, como `sub_threshold_events`: ahí la plataforma no tiene que avisar.
 
-Emite `clip_gt.v2` (episodios, `sub_threshold_events`, bloque `provenance`
-con el sha256 del XML) + timeline en consola para la revisión final humana.
-Todo episodio lleva `source_id` (identidad de escena para el evaluador del
-control-plane — default `clip_id`, override con `source_id` en clip.yaml);
-los episodios `level: subject` llevan además `subject_key` (= `subject_label`,
-clave LOCAL al clip, sin mapeo al motor de alertas — ver §4.3 del spec).
-`--allow-empty` es solo para un negativo intencional (sin personas en
-cuadro); por default, un XML sin tracks `person` hace fallar la derivación en
-vez de emitir un negativo silencioso.
+El script muestra los episodios en pantalla para compararlos con el video. Es la última revisión humana.
 
-### Etapa 4 — Validación y doble anotación
+Un archivo sin personas hace fallar el cálculo, en lugar de dar un clip negativo sin avisar. `--allow-empty` lo permite, solo
+para un clip en el que de verdad no aparece nadie.
+
+### Etapa 4: validar
 
 ```bash
-python3 datasets/scripts/bench/validate_clip_gt.py \
-  --gt-dir gt/ [--manifest <manifest.yaml> --base-dir <dir>]
-python3 datasets/scripts/videogt/compare_annotations.py \
-  --a gt/<clip_id>_a.json --b gt/<clip_id>_b.json
+python3 datasets/scripts/bench/validate_clip_gt.py --gt-dir datasets-videos/gt
 ```
 
-`validate_clip_gt.py` valida schema, `level`, `subjects_in_evidence`,
-episodios dentro de `duration_ms`, sin solape de la misma condición,
-`negative` ⇔ sin episodios, y (con `--manifest`) manifest ↔ archivos ↔
-sha256. `compare_annotations.py` compara dos derivaciones independientes
-(doble anotación) y computa kappa de Cohen + |Δstart|/|Δend| medianos. **No se
-ejecutó sobre el banco**: en su lugar hubo una revisión dirigida (ver
-`datasets/registry/clip_bench.md` §L2), cuyas correcciones de identidad se aplican
-con `datasets/scripts/videogt/apply_identity_corrections.py` entre
-`apply_adjudications.py` y `apply_attribute_corrections.py`.
+Comprueba el formato, que los episodios entren en la duración del clip, que no se superpongan dos de la misma falta y que un
+clip negativo no tenga ninguno.
 
-### Etapa 5 — Promoción al banco
+`datasets/scripts/videogt/compare_annotations.py` compara dos anotaciones independientes del mismo clip y calcula cuánto
+coinciden. No se usó sobre el banco: en su lugar se hizo una revisión dirigida (punto L2 de la
+[ficha del banco](../datasets/registry/clip_bench.md)).
+
+### Etapa 5: pasar al banco
 
 ```bash
-python3 datasets/scripts/bench/promote_clip.py --clip-id <clip_id> \
-  [--lab-dir datasets-videos] [--state preannotated|corrected|gt_ready]
+python3 datasets/scripts/bench/promote_clip.py --clip-id <clip_id>
+python3 datasets/scripts/bench/build_clip_bench.py
 ```
 
-Copia los artefactos del laboratorio (`clips/<id>.mp4`, `clips/<id>.info.json`,
-`<id>.clip.yaml`, `preann/<id>.xml` — obligatorios — y `corrected/<id>.xml`,
-`gt/<id>.json` si ya existen) al layout del banco, **verificando el sha256
-del `.mp4` contra `info.json` antes de copiar nada**. Deriva el `state`
-automáticamente de qué artefactos existen (`preannotated` → `corrected` →
-`gt_ready`, este último solo si el GT pasa `validate_gt`); `--state` fuerza
-un valor explícito. El upsert en `manifest.yaml` es idempotente por
-`clip_id`: re-promover el mismo clip actualiza la fila (no la duplica) y
-reordena todo por `clip_id`.
+`promote_clip.py` comprueba la huella del video antes de copiar nada. Copia el video, sus datos técnicos, la ficha y la
+primera anotación, que son obligatorios, y la anotación corregida y los episodios si ya están. Con eso decide el estado del
+clip: `preannotated`, `corrected` o `gt_ready`. Repetirlo no duplica la fila en `manifest.yaml`: la actualiza.
+`build_clip_bench.py` rehace el resumen y las huellas del banco.
 
-Layout del banco (`datasets/processed/clip_bench/` + `datasets/raw/clip_bench/`):
-
-```
-datasets/raw/clip_bench/clips/<clip_id>.mp4        # GIT-IGNORED (sube a Drive a mano)
-datasets/processed/clip_bench/
-├── manifest.yaml                                   # índice del banco (clip_id, file, sha256, state, ...)
-├── meta/<clip_id>.clip.yaml                        # metadata (copia de la del laboratorio)
-├── meta/<clip_id>.info.json                        # sha256/fps/n_frames/resolution del clip preparado
-├── preann/<clip_id>.xml                            # pre-anotación (la que se importa en CVAT)
-├── annotations/<clip_id>.xml                       # XML corregido exportado de CVAT (si existe)
-└── gt/<clip_id>.json                               # clip_gt.v2 (si existe)
+```text
+datasets/raw/clip_bench/clips/<clip_id>.mp4     # el video: no está en git
+datasets/processed/clip_bench/                  # todo lo demás: sí está en git
+├── manifest.yaml                # la lista de clips, con la huella de cada video
+├── clip_bench_manifest.json     # el resumen del banco: clips, episodios y duraciones
+├── clip_bench.sha256            # las huellas de la lista, las fichas, las anotaciones y los episodios
+├── meta/                        # la ficha y los datos técnicos de cada clip
+├── preann/                      # la primera anotación
+├── annotations/                 # la anotación corregida: la que vale
+└── gt/                          # los episodios
 ```
 
-**Política de versionado:** el `.mp4` NO se commitea (va a Drive manualmente;
-`datasets/raw/clip_bench/` queda git-ignored por la regla `*.mp4` general de
-`.gitignore`). TODO lo demás del banco (`manifest.yaml`, `meta/`, `preann/`,
-`annotations/`, `gt/`) se commitea — quien clona el repo en la PC de CVAT
-tiene todo menos el video, que baja de Drive y verifica por sha256 contra
-`manifest.yaml`.
-
-Para validar el manifest resultante (schema del GT si existe + cruce
-`manifest ↔ archivos ↔ sha256`):
+Para comprobar el banco completo:
 
 ```bash
 python3 datasets/scripts/bench/validate_clip_gt.py \
@@ -224,11 +195,4 @@ python3 datasets/scripts/bench/validate_clip_gt.py \
   --base-dir datasets/processed/clip_bench
 ```
 
-Una fila con `state` distinto de `gt_ready` (clip recién promovido, todavía
-sin pasar por CVAT/derivación) no exige `gt`; una fila `gt_ready` sí lo exige.
-
-## Spec completo
-
-Ver `docs/_archive/superpowers/specs/2026-07-11-video-gt-lab-design.md`: pipeline
-(§3), formatos y contratos (§4), protocolo de corrección en CVAT (§5), layout
-y dependencias (§6).
+Sin los videos también corre: avisa cuáles faltan y que no pudo comprobar su huella.

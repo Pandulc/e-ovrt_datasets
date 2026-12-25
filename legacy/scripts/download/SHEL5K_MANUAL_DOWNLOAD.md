@@ -1,5 +1,7 @@
 # SHEL5K Manual Download
 
+> **Es archivo: cómo se bajó SHEL5K a mano, en junio de 2026.** No cuenta cómo funciona hoy; eso está en [el README](../../../README.md).
+
 SHEL5K was manually downloaded from Mendeley Data on 2026-06-05 and placed at:
 
 ```text

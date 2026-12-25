@@ -1,5 +1,8 @@
 # Download Log
 
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica. No
+> hacen falta para entender esta página.
+
 Bitacora de descargas, verificacion de integridad y revision inicial.
 
 | Fecha | Dataset | Fuente | Archivo/directorio | Tamano | Hash SHA256 | Estado | Observaciones |

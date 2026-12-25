@@ -1,5 +1,8 @@
 # `datasets/splits/` — TODO EL DIRECTORIO ESTÁ DEPRECADO
 
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica. No
+> hacen falta para entender esta página.
+
 **No hay splits activos.** Las dos generaciones de manifiestos de rol quedaron
 superadas y archivadas; este archivo es lo único que queda acá, como señalización.
 

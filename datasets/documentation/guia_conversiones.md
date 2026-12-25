@@ -1,164 +1,80 @@
-# Guía de conversiones COCO, YOLO y ODVG
+# Cómo se convierten las imágenes
 
-Fecha de corte: 2026-06-18
+Cada fuente trae sus anotaciones con sus propias clases y en su propio formato. `convert_datasets.py` las lleva a un
+vocabulario común y las escribe en los tres formatos que usan los detectores: COCO, YOLO y ODVG. No copia ni modifica las
+imágenes.
 
-## Script principal
+## Convertir
 
 ```bash
-# Convertir los 4 datasets activos a canonical_v2
+# las cuatro fuentes
 python3 datasets/scripts/convert/convert_datasets.py \
-    --datasets construction_site_safety ppe_siabar chv shel5k \
-    --views canonical_v2
+    --datasets construction_site_safety chv ppe_siabar shel5k --views canonical_v2
 
-# También se puede convertir un dataset individual:
-python3 datasets/scripts/convert/convert_datasets.py \
-    --datasets chv --views canonical_v2
+# una sola
+python3 datasets/scripts/convert/convert_datasets.py --datasets chv --views canonical_v2
 ```
 
-## Salidas generadas
+Hay que [bajar las imágenes](../scripts/download/README.md) antes. Las cuatro fuentes juntas tardan menos de un minuto.
+
+`--views` elige con qué clases se escribe:
+
+| Vista | Qué clases deja | Para qué |
+|---|---|---|
+| `canonical_v2` | `person` (persona), `helmet` (casco), `vest` (chaleco) y `bare_head` (cabeza descubierta) | armar el banco de imágenes y el ajuste fino |
+| `original` | las de la fuente, sin cambios | comparar con la fuente |
+
+`bare_head` solo se escribe si en la fuente alguien marcó esa cabeza como descubierta. Nunca se deduce de que falte un casco.
+A qué clase común va cada clase original está en [las fuentes de imágenes](datasets_reference.md).
+
+## Qué escribe y dónde
 
 ```text
 datasets/processed/
-  coco/
-    canonical_v2/
-      construction_site_safety/{train,val,test}.json
-      ppe_siabar/{train,val,test}.json
-      chv/{train,val,test}.json
-      shel5k/{train,val,test}.json
-    bench/
-      construction_site_safety_bench.json   # val+test merged (HISTÓRICO)
-      person_gt.json                        # GT persona-nivel (CR-01/CR-02) (HISTÓRICO — prohibido para evaluación, ver registry/bench_v3.md; vigente: curated/person_gt_bench_obra.json)
-      curated/                              # bench_v3 CONGELADO (bench_v3.json, manifest sha-pinned, person GT curados) — NO tocar
-  yolo/
-    canonical_v2/
-      construction_site_safety/
-      ppe_siabar/
-      chv/
-      shel5k/
-  odvg/
-    canonical_v2/
-      construction_site_safety/
-      ppe_siabar/
-      chv/
-      shel5k/
+├── coco/canonical_v2/<fuente>/{train,val,test}.json
+├── yolo/canonical_v2/<fuente>/
+│   ├── data.yaml
+│   ├── labels/{train,val,test}/<imagen>.txt
+│   └── image_lists/{train,val,test}.txt
+├── odvg/canonical_v2/<fuente>/{train,val,test}.jsonl y label_map.json
+└── reports/<fuente>_conversion_report.json
 ```
 
-## Vistas
+De todo eso, en git solo están los reportes: lo demás se vuelve a generar con el mismo comando.
 
-### canonical_v2 (activa)
+En los tres formatos las clases se numeran igual: 0 `person`, 1 `helmet`, 2 `vest`, 3 `bare_head`.
 
-Vocabulario de detección canónico v2:
+| Formato | Cómo escribe una caja | Cómo nombra la imagen |
+|---|---|---|
+| COCO | `[x, y, ancho, alto]`, en píxeles | con la ruta desde la raíz del repositorio |
+| YOLO | `clase x y ancho alto`: el centro y el tamaño, como fracción de la imagen | con la ruta completa en la máquina donde se convirtió |
+| ODVG | `[x1, y1, x2, y2]`, en píxeles; una imagen por línea | con la ruta desde la raíz del repositorio |
 
-```text
-person
-helmet
-vest
-bare_head
-```
+**No hay que entrenar directamente con la carpeta `yolo/`.** Ultralytics busca las etiquetas al lado de cada imagen, y las
+listas apuntan a las imágenes originales: tomaría las etiquetas de la fuente, con otras clases, o ninguna. Antes hay que
+copiar las imágenes y las etiquetas convertidas a una carpeta nueva. Así se hizo para el
+[ajuste fino](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/finetuning/README.md).
 
-`bare_head` solo se genera desde anotaciones negativas explícitas (e.g., `NO-Hardhat` en `construction_site_safety`). No se deriva por inferencia espacial (D9).
+## Cómo se reparten en `train`, `val` y `test`
 
-### original
-
-Conserva las clases originales de cada dataset. Útil para auditoría o comparación con papers.
-Es **regenerable y NO se versiona** (alineado 2026-08-19: se destrackearon del índice las
-salidas `original/` que venían commiteadas contra la política del repo; los archivos
-siguen en disco y se regeneran con `convert_datasets.py --views original`).
-
-### canonical_cr01_cr02 (DEPRECATED)
-
-Vista v1 con clases `person, helmet, vest, no_helmet, no_vest`. Reemplazada por `canonical_v2`.  
-Los generadores standalone archivados (`legacy/scripts/split/generate_cr01_cr02_views.py`,
-`legacy/scripts/curate/generate_finetuning_cr01_cr02.py`) tienen `sys.exit()` guard — no
-ejecutar. La rama de esta vista dentro de `convert_datasets.py` fue REMOVIDA el
-2026-08-19 (código muerto: la CLI ya no la ofrecía).
-
-## Formato COCO
-
-Ruta:
-
-```text
-datasets/processed/coco/{view}/{dataset_id}/{split}.json
-```
-
-Convenciones:
-
-- `bbox`: `[x, y, width, height]`
-- `category_id`: entero contiguo desde 0
-- `segmentation`: lista vacía
-- `iscrowd`: 0
-
-Ejemplo:
-
-```text
-datasets/processed/coco/canonical_v2/construction_site_safety/train.json
-```
-
-## Formato YOLO
-
-Ruta:
-
-```text
-datasets/processed/yolo/{view}/{dataset_id}/
-```
-
-Convenciones:
-
-- Labels en `labels/{split}/`.
-- Listas de imágenes en `image_lists/{split}.txt`.
-- `data.yaml` generado por vista/dataset.
-- Las listas apuntan a imágenes raw; no se duplican imágenes.
-
-Ejemplo:
-
-```text
-datasets/processed/yolo/canonical_v2/chv/data.yaml
-```
-
-## Formato ODVG
-
-Ruta:
-
-```text
-datasets/processed/odvg/{view}/{dataset_id}/{split}.jsonl
-```
-
-Convenciones:
-
-- Un objeto JSON por línea.
-- `filename`: ruta de la imagen.
-- `height` y `width`: dimensiones.
-- `detection.instances`: lista de instancias.
-- Cada instancia: `bbox` en `[x1, y1, x2, y2]`, `label` (int), `category` (str).
-- Directorio incluye `label_map.json`.
-
-Ejemplo:
-
-```text
-datasets/processed/odvg/canonical_v2/construction_site_safety/train.jsonl
-datasets/processed/odvg/canonical_v2/construction_site_safety/label_map.json
-```
-
-## Splits
-
-| Dataset | Política |
+| Fuente | De dónde sale el reparto |
 |---|---|
-| construction_site_safety | Split oficial Roboflow (train/val/test) |
-| chv | Split oficial (train/val/test) |
-| ppe_siabar | Split oficial Roboflow (train/val/test) |
-| shel5k | `custom_seeded` (sin split oficial; seed fija, 3500/750/750) |
+| `construction_site_safety`, `ppe_siabar` y `chv` | es el que trae la fuente |
+| `shel5k` | la fuente no trae ninguno: se sortea con una semilla fija (42), 3.500, 750 y 750 imágenes |
 
-## Validación
+El banco de imágenes usa las tres partes de CHV y de SHEL5K, y solo `val` y `test` de Construction Site Safety.
 
-Se valida que:
+## Comprobar que salió bien
 
-- Los JSON COCO parsean correctamente.
-- Los JSONL ODVG parsean línea por línea.
-- Las listas YOLO tienen la cantidad esperada de imágenes.
-- Los conteos coinciden entre COCO, YOLO y ODVG por vista/dataset.
+Cada reporte dice cuántas imágenes y cuántas cajas de cada clase quedaron en cada formato: los tres tienen que dar lo mismo.
+Los valores esperados están en el [reporte de conversión](../registry/conversion_report.md).
 
-## Registros de conversión
+**Si faltan las anotaciones de una fuente, el script no avisa:** termina bien y escribe cero cajas. Si un reporte da cero, hay
+que revisar que la descarga esté completa.
 
-```text
-datasets/registry/conversion_report.md    # resumen legible con conteos reales
-```
+`reports/conversion_summary.json` junta las fuentes de la última corrida. Si se convierte una sola, queda esa sola.
+
+## Agregar una fuente
+
+Se declara en la función `configs()` de `convert_datasets.py`: dónde están sus archivos, qué clases tiene y a qué clase común va
+cada una. Lo mismo se anota en [`class_mapping.yaml`](../registry/class_mapping.yaml), que es la copia para leer.

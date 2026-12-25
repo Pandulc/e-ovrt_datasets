@@ -1,5 +1,8 @@
 # Video Stock PoC
 
+> **Es archivo.** Fue una prueba de junio de 2026 que no se integró. Los videos con que se evaluó la plataforma están en
+> [`clip_bench.md`](../../../datasets/registry/clip_bench.md).
+
 Mini prueba de concepto para buscar videos stock mediante APIs oficiales y generar
 artefactos livianos de revision humana para evaluacion temporal del pipeline
 E-OVRT.
@@ -28,7 +31,7 @@ El archivo `.env` esta ignorado por git.
 Desde la raiz de `e-ovrt_datasets`:
 
 ```bash
-python3 datasets/scripts/video_stock/video_stock_poc.py \
+python3 legacy/scripts/video_stock/video_stock_poc.py \
   --queries "construction worker" "hard hat worker" \
   --per-query 3 \
   --max-candidates 8 \
@@ -56,7 +59,7 @@ contienen videos y artefactos generados localmente.
 Para usar solo Pixabay y queries mas especificas:
 
 ```bash
-python3 datasets/scripts/video_stock/video_stock_poc.py \
+python3 legacy/scripts/video_stock/video_stock_poc.py \
   --sources pixabay \
   --queries "construction safety vest" "construction hard hat" "road worker safety vest" "industrial worker helmet" \
   --per-query 4 \

@@ -21,6 +21,11 @@ TRES DECISIONES METODOLOGICAS, todas explicitas en la salida:
    incertidumbre nunca fabrica una violacion") y el que el runtime NO tiene
    (F-104.4). El conteo de exclusiones se reporta: en clips far-field es enorme y
    ESE es un resultado.
+   OJO: sale la persona, no la prediccion. Si la regla marca una falta sobre una persona
+   `unknown` y en el cuadro hay otra persona juzgable, esa prediccion queda sin pareja y
+   cuenta como falso positivo (un cuadro sin ninguna persona juzgable se saltea entero).
+   En PER-03 son 428 de los 2.671 de CR-01 y 378 de los 5.762 de CR-02; sin ellos el F1
+   seria 0,036 y 0,019 en lugar de 0,031 y 0,018.
 
 2. SUB-MUESTREO TEMPORAL. Frames contiguos son casi identicos; puntuar los 360
    frames infla `n` y falsea cualquier intervalo de confianza. Default: 1 de cada 15

@@ -1,5 +1,8 @@
 # Spec — Laboratorio de GT de video (`video-gt-lab`)
 
+> **Es archivo: un diseño de julio de 2026.** No cuenta cómo funciona hoy; eso está en [el README](../../../../README.md).
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica.
+
 - **Fecha:** 2026-07-11
 - **Estado:** **Implementado y verificado (2026-07-11).** 11 tasks ejecutadas con
   subagent-driven-development; suites en verde (datasets 70 tests, media-plane 503).

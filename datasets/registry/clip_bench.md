@@ -1,48 +1,119 @@
 # Registry — `clip_bench` (banco de clips con GT temporal)
 
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica. No
+> hacen falta para entender esta página.
+
+**En pocas palabras.** Son 47 videos cortos. En cada uno, una persona corrigió a mano quién
+lleva casco y chaleco en cada cuadro, y un script calcula de ahí los *episodios*: los
+tramos en que alguien está sin casco al menos 4 s (CR-01) o sin chaleco al menos 7 s
+(CR-02). Contra los episodios se comparan las alertas de la plataforma: si avisó, cuánto
+tardó y si avisó de más. La cuenta mira qué falta y en qué momento, no a quién señala la
+alerta. Los videos no están en git; las anotaciones, los episodios y las
+huellas para comprobarlos, sí.
+
+| Palabra | Qué quiere decir en esta ficha |
+|---|---|
+| GT (*ground truth*) o referencia | lo que quedó anotado después de esa corrección; contra eso se mide |
+| Bloque A, rodaje | 34 clips propios, actuados según un guion |
+| Bloque o estrato B, obra real, lote de internet | 13 clips de un canal público de YouTube, sin guion |
+| Clip negativo | no tiene ningún episodio: una alerta ahí es una falsa alarma, salvo que caiga durante una falta anotada demasiado corta para avisar, que se cuenta aparte (`sub_threshold_count`) |
+| *Soak* | un clip negativo de cinco minutos o más, el único que sirve para calcular falsas alarmas por hora (FAR/hora) |
+| `unknown` | en ese tramo no se alcanza a ver si la persona lleva el casco o el chaleco |
+| Nivel A / Nivel B | estado de cada persona, cuadro por cuadro / alertas contra episodios |
+
 Análogo de [`bench_v3.md`](bench_v3.md) para **video**. El bench de imágenes mide
 percepción (mAP, AP@0.5); este banco mide **patrones de riesgo con GT temporal**:
-precision/recall de episodios, `t_alert-system`, TTFD y SDR.
+precision/recall de episodios, tiempo hasta la alerta (`t_alert-system`), tiempo hasta la
+primera detección (TTFD) y proporción de detección sostenida (SDR).
 
 - **Estado:** `reportable` (los 47 clips en `gt_ready`) — **2026-08-09**. El lote de
-  internet quedó CERRADO: 13 de 14 con GT; `v08_c01` excluido con causa (§1.1).
+  internet quedó CERRADO: 13 de 14 con GT; `v08_c01` excluido con causa (§1.1). La
+  referencia vigente es la del **2026-10-26** (revisión dirigida, L2).
+- **Huella de la referencia:** la del archivo `clip_bench.sha256`,
+  `df45a01cdb99bd098e658acb7d4b28686fd11616fb432980288ddcd268bc3b57`. Cubre los
+  episodios, las anotaciones y las fichas de los 47 clips: es la que hay que citar para
+  decir con qué versión se midió.
 - **Manifest:** `datasets/processed/clip_bench/clip_bench_manifest.json`
   (`schema_version: clip_bench_manifest.v1`)
-- **`manifest.yaml` sha256:** `3f14f50a53c0…` (✎ 2026-08-09, tras la **revisión ciega
-  del GT**, doc 113 §B: `v04_c02` y `v01_c01` pasaron a negativos por corrección
-  firmada) — **freezes anteriores, todos verificables en git**: 34 clips del rodaje
-  `cef5082e…` (commit `f7a27fe6`, el que citan T1/T2/D1/H1/G1/B1/R1–R6), 37 con
-  estrato B `6b75ac6e…`, 38 con `v04_c02` `4437eb6d…`, 47 pre-revisión `299ccc19…`
-  (commit `907d50fa`). Las filas del RODAJE nunca cambiaron — la revisión tocó solo
-  2 filas del estrato B. Las campañas del rodaje (T1…R6) se congelaron contra el
-  freeze de 34 y **no incluyen** el estrato B, por diseño. Las del estrato B (i1/i2,
-  na1) corrieron su **gen. 3 el 2026-08-09 con los 13 clips** y fueron
-  **re-evaluadas el mismo día contra el GT post-revisión** (mismas detecciones;
-  determinismo 11/11; cifras vigentes en `results/`).
-- **Checksums:** `clip_bench.sha256` — verificar con
+- **Huella de la lista de clips:** la de `manifest.yaml`, `3f14f50a53c0…`. Identifica los
+  clips y sus videos; **no cubre la referencia**, y por eso no cambió en octubre.
+  - Versiones anteriores, verificables en git: 34 clips del rodaje, `cef5082e…` (commit
+    `f7a27fe6`, el que citan T1/T2/D1/H1/G1/B1/R1–R6), y 47 clips antes de la revisión
+    ciega, `299ccc19…` (commit `907d50fa`). Entre las dos hubo versiones de trabajo con 37
+    clips (`6b75ac6e…`) y con 38 (`4437eb6d…`) que no llegaron a un commit.
+  - La **revisión ciega del GT** del 2026-08-09 (doc 113 §B) tocó solo 2 filas, `v04_c02` y
+    `v01_c01`, que pasaron a negativos por corrección firmada. Las filas del rodaje nunca
+    cambiaron.
+- **Campañas de la etapa de desarrollo:** las del rodaje (T1…R6) se congelaron contra la
+  versión de 34 clips y **no incluyen** el estrato B, por diseño. Las del estrato B (i1/i2,
+  na1) corrieron por última vez el 2026-08-09, **con los 13 clips**, y se **re-evaluaron el
+  mismo día contra el GT ya revisado** (mismas detecciones; determinismo 11/11). Ver §2.1.
+- **Comprobar que nada cambió:**
   `cd datasets/processed/clip_bench && sha256sum -c clip_bench.sha256`
 
 ## 1. Composición
 
-| | | (rodaje solo, hasta 08-03) |
-|---|---|---|
-| Clips | **47**, todos con GT, todos `gt_ready` | 34 |
-| Bloque | A (rodaje guionado 2026-07-25) 34 · **B (lote de internet) 13 de 14** | A 34 |
-| Escenarios | P1:13 P2:5 P3:2 P4:2 P5:13 P6:2 P7:4 P8:1 P9:5 — **P1–P9 sin huecos** | P1:11 P2:5 P3:2 P4:2 P5:2 P6:2 P7:4 P8:1 P9:5 |
-| Positivos / negativos / **soak** | 32 / **15** / **1** | 30 / 4 / 0 |
-| Episodios | **37** — CR-01: 30, CR-02: 7 | 35 — CR-01 28, CR-02 7 |
-| Duración total | 1.976.837 ms (**32 min 57 s**) | 1.072.736 ms (17 min 53 s) |
-| Duración negativa | 981.101 ms (**0,2725 h**) | 128.834 ms (0,0358 h) |
-| **Denominador FAR/hora** | **0,1027 h** (el soak `v06_c01`) | 0,0 h |
+Valores vigentes, contados en `gt/` (los episodios) y `meta/` (las fichas):
 
-> **✎ 2026-08-09, revisión ciega del GT (doc 113 §B) — la fila de arriba es la
-> VIGENTE.** Los 5 episodios del estrato B se re-revisaron a ciegas: 3 cayeron por
+| | Banco completo | Rodaje (bloque A) | Obra real (bloque B) |
+|---|---|---|---|
+| Clips | **47**, todos con GT, todos `gt_ready` | 34, del 2026-07-25 | 13 de 14 |
+| Escenarios | P1:13 P2:5 P3:2 P4:2 P5:13 P6:2 P7:4 P8:1 P9:5 | P1:11 P2:5 P3:2 P4:2 P5:2 P6:2 P7:4 P8:1 P9:5 | P1:2 P5:11 |
+| Positivos / negativos / **soak** | 32 / **15** / **1** | 30 / 4 / 0 | 2 / 11 / 1 |
+| Episodios | **35** — CR-01: 28, CR-02: 7 | **33** — CR-01: 26, CR-02: 7 | **2** — CR-01: 2 |
+| Duración total | 1.976.837 ms (**32 min 57 s**) | 1.072.736 ms (17 min 53 s) | 904.101 ms (15 min 4 s) |
+| Duración negativa | 981.101 ms (**0,2725 h**) | 128.834 ms (0,0358 h) | 852.267 ms (0,2367 h) |
+| **Denominador FAR/hora** | **0,1027 h** (el soak `v06_c01`) | 0,0 h | 0,1027 h |
+
+**Cuántos episodios y desde cuándo.** La cantidad cambió tres veces; cada versión está en
+git (`clip_bench_manifest.json`). Un número distinto en otro documento es de una versión
+anterior.
+
+| Desde | Clips | Episodios del banco | Rodaje | Obra real | Por qué cambió |
+|---|---|---|---|---|---|
+| 2026-08-03 | 34 | 35 | 35 | — | primera versión, solo con el rodaje |
+| 2026-08-09 | 47 | 40 | 35 | 5 | entran los 13 clips de obra real |
+| 2026-08-09, tras la revisión a ciegas | 47 | 37 | 35 | 2 | tres episodios de obra real eran errores de anotación (`v04_c02`, dos, y `v01_c01`) |
+| **2026-10-26 (vigente)** | **47** | **35** | **33** | **2** | la revisión dirigida reunió dos episodios del rodaje que la anotación había partido en dos (`a_p1_c05` y `a_p7_c03`) |
+
+El 35 aparece dos veces y no cuenta lo mismo: en agosto era el rodaje solo; hoy es el
+banco entero. También se lee 34: son los episodios del rodaje que entraban en el cálculo
+antes de octubre, cuando uno de los 35 quedaba afuera. Hoy entran los 33.
+
+**Qué pasa en cada escenario** (los del guion del rodaje; en obra real la etiqueta se puso
+al elegir el clip y se corrigió con la anotación, §1.1):
+
+| Escenario | Qué pasa en el clip | Clips |
+|---|---|---|
+| P1 | una persona se queda sin casco | 13 |
+| P2 | una persona se queda sin chaleco | 5 |
+| P3 | se saca el casco unos 3 s, menos de lo que pide la regla: no tiene que haber alerta | 2 |
+| P4 | se vuelve a poner el casco y sigue en cuadro: la alerta tiene que cerrarse | 2 |
+| P5 | todos cumplen: no tiene que haber alerta | 13 |
+| P6 | la misma persona queda sin casco y sin chaleco | 2 |
+| P7 | dos o más personas a la vez, una sin casco; en algunos clips se cruzan | 4 |
+| P8 | la persona sin casco sale de cuadro y vuelve a entrar: son dos episodios | 1 |
+| P9 | algo que se confunde con el casco puesto: gorro, gorra o el casco en la mano | 5 |
+
+Las notas que siguen cuentan cómo se llegó a esa composición. Cada una tiene los números de
+su fecha.
+
+> **✎ 2026-08-09, revisión ciega del GT (doc 113 §B).** Los 5 episodios del estrato B se
+> re-revisaron a ciegas: 3 cayeron por
 > corrección firmada (`v04_c02` CR-01+CR-02: sujeto en cabina de máquina, estado no
 > observable; `v01_c01` CR-01: contraluz). `v04_c02` y `v01_c01` son **negativos**
-> (P5). La composición pasó de 34/13/40-episodios a **32/15/37**. Cuenta de calidad
-> del GT del lote: **5 de 7 declaraciones de episodio eran errores**, todas
-> sobre-declarando donde el estado no era observable — la evidencia más directa de la
-> frontera de juzgabilidad, ahora medida también en el anotador.
+> (P5). La composición pasó de 34/13/40-episodios a **32/15/37** (32/15/35 desde
+> octubre). Cuenta de calidad
+> del GT del lote: **5 de 7 declaraciones de episodio eran errores**, y las cinco declaraban
+> una falta de más. En cuatro el estado no se alcanzaba a ver; en la otra (`v06_c01`) el chaleco
+> estaba puesto y a la vista. Tres las encontró esta revisión ciega y dos, la revisión en CVAT del
+> 7 de agosto. Es la evidencia más directa de la frontera de juzgabilidad, ahora medida también en
+> el anotador.
+>
+> ✎ 2026-12-25 — Las dos primeras correcciones se hicieron al revisar casos donde el sistema y la
+> referencia discrepaban. Para no revisar sólo esos, los cinco episodios restantes se volvieron a mirar
+> a ciegas, y tres resultaron errores. Las dos revisiones examinaron las faltas declaradas; no hubo una
+> búsqueda a ciegas de faltas sin anotar.
 
 > **✎ 2026-08-09 — EL LOTE DE INTERNET QUEDÓ CERRADO: 13 de 14 con GT.** Entraron 8
 > clips en dos tandas (7 el 08-09 + `v02_c01`): **2 positivos** (`v01_c02` evaluable;
@@ -50,9 +121,10 @@ precision/recall de episodios, `t_alert-system`, TTFD y SDR.
 > **6 negativos**. El tiempo negativo llega a **0,2544 h**, pero el **denominador de
 > FAR/hora no se mueve**: ninguno alcanza los 5 min del gate de soak, así que suman
 > control de FP, no denominador. Aporte cualitativo: `v04_c03` es **el único negativo
-> nocturno del banco** y con él el eje nocturno llega a n=3.
+> nocturno del banco** (desde la revisión ciega son dos, con `v04_c02`) y con él el eje
+> nocturno llega a n=3.
 >
-> **`v08_c01` queda EXCLUIDO con causa** (decisión del usuario): el lote ya cumplió su
+> **`v08_c01` queda EXCLUIDO con causa** (decisión del equipo): el lote ya cumplió su
 > función con 13 clips y anotar el 14º no cambia conclusiones. **No es un pendiente** —
 > es cobertura no ejecutada con causa (doc 57 §7.6). Su `.mp4` y su pre-anotación siguen
 > en disco; sin GT humano no es promovible y ninguna campaña lo toca. Ficha con el
@@ -88,8 +160,8 @@ El lote está **CERRADO**: el 14º (`v08_c01`) queda excluido con causa (abajo).
 | `v03_c02` | 104.900 ms | P5 | negativo — tras corrección firmada | diurna |
 | `v04_c01` | 19.067 ms | P1 | 1 ep CR-01 `3.967 → 17.967 ms` | **nocturna** |
 | `v04_c02` | 28.000 ms | P5 | negativo — **tras corrección firmada 08-09** (sujeto en cabina, estado no observable; sus 2 ep eran error) | **nocturna** |
-| `v04_c03` | 32.133 ms | P5 | negativo — **el único negativo nocturno del banco** | **nocturna** |
-| `v05_c01` | 78.500 ms | P5 | negativo — el negativo más largo después del soak, 17 tracks | diurna |
+| `v04_c03` | 32.133 ms | P5 | negativo — con `v04_c02`, los dos negativos nocturnos del banco | **nocturna** |
+| `v05_c01` | 78.500 ms | P5 | negativo — 17 tracks | diurna |
 | `v06_c01` | 369.567 ms | P5 | negativo — **el clip SOAK** — tras corrección firmada | diurna |
 | `v07_c01` | 26.867 ms | P5 | negativo | diurna |
 | `v09_c01` | 45.167 ms | P5 | negativo | diurna |
@@ -99,17 +171,18 @@ El lote está **CERRADO**: el 14º (`v08_c01`) queda excluido con causa (abajo).
 ciega — cayeron los 2 de `v04_c02` y el censurado de `v01_c01`). Uno lleva aviso de
 **pre-roll** (`v01_c02`, onset en t=0): su TTFD es artefacto del recorte.
 
-**La curación de escenarios acertó 9 de 13** (✎ 08-09; el texto anterior decía "7 de
-13" con el GT pre-revisión). Se fijaron antes de anotar; el GT de primera pasada los
-desmintió en varios casos, pero la revisión ciega devolvió DOS a su etiqueta curada:
+**La curación de escenarios acertó 11 de 13** (✎ 08-09, corregido el 2026-12-25: decía 9; antes
+todavía, "7 de 13" con el GT pre-revisión). Se fijaron antes de anotar; el GT de primera pasada los
+desmintió en varios casos, pero las revisiones dejaron el saldo así:
 `v04_c01` P8→**P1** y `v01_c02` P5→**P1** son las dos correcciones reales de curación;
 `v06_c01`, `v03_c02`, `v04_c02` y `v01_c01` recorrieron P5→positivo→**P5** (la
 expectativa original era la correcta; lo que estaba mal era la anotación, corregida con
-firma). Los 6 que acertaron de entrada son negativos. D-90.1 ya advertía que `scenario`
+firma). Los 7 que acertaron de entrada son negativos (`v02_c01`, `v03_c01`, `v04_c03`, `v05_c01`,
+`v07_c01`, `v09_c01` y `v10_c01`). D-90.1 ya advertía que `scenario`
 en este lote era expectativa, no hecho — y el saldo final le da la razón a la curación
 más que al GT de primera pasada.
 
-**El 14º clip, `v08_c01`, NO se anota — exclusión declarada (usuario, 2026-08-09).**
+**El 14º clip, `v08_c01`, NO se anota — exclusión declarada (equipo, 2026-08-09).**
 50,2 s diurnos, expectativa de curación `P5`. Causa: el lote ya cumplió su función
 (levantar L4) con 13 clips, y el 14º no cambia conclusiones — sería más tiempo negativo
 corto para un denominador que no depende de él. **No es un pendiente: es cobertura no
@@ -117,11 +190,11 @@ ejecutada con causa** (doc 57 §7.6). Su `.mp4` y su pre-anotación quedan en di
 alguna vez se decide anotarlo; sin GT humano no es promovible y ninguna campaña lo toca.
 Su ficha lleva el bloque `excluded: true` con firma y fecha.
 
-⚠️ **Dos revisiones visuales pendientes** (anotadas en sus `clip.yaml`): el sujeto del
-episodio de `v01_c01` está dentro del edificio y a contraluz —la cabeza no es claramente
-observable, misma familia que `v03_c02`—, y el de `v01_c02` aparenta cabeza descubierta
-con un compañero con casco al lado (el `false` es plausible). El GT vigente respeta lo
-que marcó el anotador.
+**Dos dudas de la primera pasada, resueltas en la revisión ciega del 2026-08-09.** El
+sujeto del episodio de `v01_c01` está dentro del edificio y a contraluz —la cabeza no es
+claramente observable, misma familia que `v03_c02`—: pasó a `unknown` con corrección
+firmada y el episodio cayó. El de `v01_c02` aparentaba cabeza descubierta, con un
+compañero con casco al lado: se confirmó y el episodio se mantiene.
 
 **Corrección firmada de `v06_c01` (2026-08-07, doc 108 §6).** La revisión visual en
 CVAT del track 110 determinó que el `has_vest: false` de los frames 10272–10665 era
@@ -155,9 +228,10 @@ todo él sobre atributos no observables), así que sacarlo endurece el banco.
    Consentimientos de los participantes: administrativo del rodaje.
 2. **Etapa 0** — `prepare_clip.sh`: normalización a CFR sin audio + `.info.json`
    (fps entero, `n_frames`, sha256). Sin esto el mapeo frame↔ms no es exacto.
-3. **Pre-anotación** — `preannotate_video` (GDINO-**base**, más fuerte que el tiny
-   evaluado: anti-circularidad) + ByteTrack.
-4. **Corrección humana en CVAT** — proyecto `TFG`, equipo del usuario. Del **rodaje**
+3. **Pre-anotación** — `preannotate_video` con Grounding DINO **base**, y no con el modelo del
+   perfil operativo (tiny), para no medirlo contra sus propias cajas. Es de la misma familia y
+   también se evalúa, como contraste: el sesgo se reduce, no se elimina. Seguimiento con ByteTrack.
+4. **Corrección humana en CVAT** — proyecto `TFG`, en el servidor del equipo. Del **rodaje**
    el export fue a nivel PROYECTO, que numera los frames en un espacio global y
    continuo; se dividió con `split_cvat_project.py` (rebase de frames +
    `<meta><task><size>` para reactivar el guard I2). Sin ese paso el GT sale
@@ -167,34 +241,44 @@ todo él sobre atributos no observables), así que sacarlo endurece el banco.
 5. **Adjudicación de huecos `unknown`** — 6 clips del rodaje (limitación L3), vía
    `apply_adjudications.py`, que **solo convierte `unknown`** y se niega a pisar
    valores explícitos del anotador.
-6. **Corrección de valores explícitos** (2026-08-07, `v06_c01` y `v03_c02`) —
-   `apply_attribute_corrections.py`, mecanismo aparte y con más ceremonia (8 campos,
+6. **Corrección de identidad** (2026-10-26, `a_p7_c02`, `a_p7_c03` y `a_p8_c01`) —
+   `apply_identity_corrections.py`: vuelve a unir a una persona que la anotación había
+   partido en varias trayectorias, con firma y motivo en el `clip.yaml`. Ver L2.
+7. **Corrección de valores explícitos** (desde el 2026-08-07: cuatro clips de obra real
+   en agosto y ocho del rodaje en octubre) —
+   `apply_attribute_corrections.py`, mecanismo aparte y con más ceremonia (9 campos,
    `track_id` obligatorio, `previous_value` verificado, idempotente). Es el único
    camino por el que un valor `true`/`false` del anotador puede cambiar, y exige firma
-   + rationale en el `clip.yaml`. Ver §1.1.
-7. **Derivación** — `derive_clip_gt.py`, pattern set **`cr01_cr02_v2`**
+   + rationale en el `clip.yaml`. Ver §1.1 y L2.
+8. **Derivación** — `derive_clip_gt.py`, pattern set **`cr01_cr02_v2`**
    (CR-01 4000 ms / CR-02 7000 ms). Nunca v1: produce falsos `missed`.
-8. **Promoción y ensamblado** — `promote_clip.py` (estado derivado de los
-   artefactos reales, nunca impuesto) + `build_clip_bench.py`. ⚠️ `promote_clip` hace
+9. **Promoción y ensamblado** — `promote_clip.py` (el estado sale de los archivos que
+   existen, salvo que se fuerce con `--state`) + `build_clip_bench.py`. ⚠️ `promote_clip` hace
    round-trip del YAML y **borra los comentarios de `manifest.yaml`** (pasó 3 veces el
    2026-08-06/07): revisar el bloque del final tras cada promoción.
 
 ### 2.1 Campañas que consumen este banco
 
+**Los resultados finales** se midieron con los 47 clips y la referencia vigente
+(`clip_bench.sha256` = `df45a01c…`): están en
+[e-ovrt_experimental-setup](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/results/README.md).
+La tabla que sigue es de la **etapa de desarrollo** (agosto de 2026), con la referencia
+anterior; las carpetas son de ese mismo repositorio.
+
 | estrato | Nivel B | Nivel A |
 |---|---|---|
 | A (rodaje, 34) | `results/clip_bench/` — T1, T2, D1, H1, G1, B1, R1–R6 (congeladas contra el freeze `cef5082e`) | — |
-| B (internet, **4 de 5**) | `results/clip_bench/i1_…_scene_internet` · `i2_…_subject_internet` | `results/bench_nivel_a/na1_gdinotiny560_v2short_video` |
+| B (internet, 13) | `results/clip_bench/i1_…_scene_internet` · `i2_…_subject_internet` | `results/bench_nivel_a/na1_gdinotiny560_v2short_video` |
 | Piloto (4, `_retired/`) | **no aplica** (censura A1) | ídem `na1_…` |
 
-⚠️ **`v03_c02` está en el banco pero en NINGUNA campaña**: entró el 2026-08-07 después
-de que i1/i2/na1 se congelaran. Correrlo es trabajo pendiente (doc 110 §4) y **no
-retoca** las cifras publicadas de i1/i2/na1: se reportan como fila aparte o se re-corre
-la campaña completa contra el freeze nuevo, nunca se mezclan dos freezes en una tabla.
+`v03_c02` entró al banco el 2026-08-07, después de las primeras corridas de i1, i2 y na1.
+Su última corrida, del 2026-08-09, ya incluye los 13 clips. La regla que se siguió: la
+campaña se vuelve a correr completa contra la versión nueva del banco; nunca se mezclan
+dos versiones en una tabla.
 
 Artefactos supersedidos y por qué: `docs/operacion/datos/109-SUPERSEDIDOS.md`.
 
-### 2.2 Fuente de verdad de las anotaciones (decisión del usuario, 2026-08-09)
+### 2.2 Fuente de verdad de las anotaciones (decisión del equipo, 2026-08-09)
 
 **La anotación versionada en este repo es la fuente de verdad. CVAT no lo es.**
 
@@ -202,10 +286,10 @@ Artefactos supersedidos y por qué: `docs/operacion/datos/109-SUPERSEDIDOS.md`.
 |---|---|
 | `datasets/processed/clip_bench/annotations/<clip>.xml` | **autoritativa** — versionada en git, es la que produjo el GT del banco |
 | `datasets-videos/corrected/<clip>.xml` | working copy, **gitignorada**; se puede regenerar |
-| CVAT (`10.147.17.189:8080`) | herramienta de anotación; su estado **puede diverger** y no se sincroniza hacia atrás |
+| CVAT (servidor propio del equipo) | herramienta de anotación; su estado **puede diverger** y no se sincroniza hacia atrás |
 
 **Por qué la distinción importa, con un caso real.** Las correcciones de `v03_c02` se
-hicieron **por orden del usuario, sobre la anotación del repo** (`decided_by:
+hicieron **por decisión del equipo, sobre la anotación del repo** (`decided_by:
 simonll4`); CVAT nunca se modificó. Cuando el 2026-08-09 llegó un re-export de ese
 clip, vino —como corresponde— con el XML **anterior** a las correcciones
 (`has_vest: false` ×202, `has_helmet` partido en 190 `false` / 12 `true`). Integrarlo
@@ -227,8 +311,10 @@ python3 datasets/scripts/videogt/apply_attribute_corrections.py \
 
 No escribe nada; sale **1** si alguna corrección firmada no está aplicada. Correrlo
 sobre todo clip que declare `attribute_corrections` **antes de re-derivar** cualquier
-GT que venga de un export nuevo. Hoy aplica a `v03_c02` (4 correcciones) y `v06_c01`
-(1); ambos verificados verdes.
+GT que venga de un export nuevo. Hoy la declaran doce clips: `v01_c01`, `v03_c02`,
+`v04_c02` y `v06_c01`, de obra real, y los ocho del rodaje que corrigió la revisión
+dirigida (L2). `apply_identity_corrections.py` tiene el mismo `--check`, para los tres
+clips con `identity_corrections`. Los 47 clips versionados pasan los dos.
 
 **Corolario para el flujo de trabajo:** un re-export de CVAT no es una actualización
 automática. Es un **candidato** que hay que diffear contra la anotación del banco; si
@@ -241,6 +327,12 @@ Se declaran acá **antes** de reportar resultados, no se descubren después.
 ### L1 — FAR/hora: de *no reportable* a **medida y desfavorable** (D-90.1 2026-08-04, precisada 2026-08-07)
 
 El denominador de FAR/hora exige negativos de ≥5 min (doc 57 §3.2, gate G1).
+
+Las falsas alarmas y las tasas por hora que se citan en este punto son de la etapa de
+desarrollo (agosto de 2026). Las vigentes están en los
+[resultados finales](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/results/README.md).
+Lo que no cambió es el límite del material: el único clip de más de cinco minutos sin
+infracciones dura 6 min 10 s.
 
 > **✎ 2026-08-07 — ESTA LIMITACIÓN CAMBIÓ DE NATURALEZA.** El banco **ya tiene** un
 > clip soak (`v06_c01`, 0,1027 h) desde que la corrección de su GT lo volvió negativo
@@ -266,7 +358,8 @@ El denominador de FAR/hora exige negativos de ≥5 min (doc 57 §3.2, gate G1).
 >
 > **Regla de cita para el informe:** el FAR declarado del estrato B es **3 FP (escena) y
 > 190 (sujeto) en 6:09,6 del único clip soak**; la tasa horaria (29,2 / 1.850,8) es una
-> **derivada** de esos conteos sobre 0,1027 h — no una medición de una hora de operación.
+> **derivada** de esos conteos sobre 0,1027 h — no una medición de una hora de operación. Son de la etapa de desarrollo: en los
+> resultados finales, con otro algoritmo de seguimiento, son 3 y 96 (29,2 / 935,1).
 
 **Estado anterior (hasta 2026-08-06):** el banco no tenía ningún negativo de ≥5 min;
 los 4 negativos sumaban 0,0358 h y **no entraban al denominador** (el manifest lo
@@ -302,19 +395,23 @@ protocolo, sin cajas) lo abarataría — queda como trabajo futuro.
 (≈7 clips re-anotados por una segunda persona).
 
 **Decisión del equipo: no se re-anota una muestra al azar.** Cada clip lo anotó una
-sola persona; la anotación se repartió entre los integrantes. Una doble anotación
+sola persona; la anotación se repartió entre los integrantes. Las fichas de los 13 clips
+de obra real dicen quién (`annotator`); en las de los 34 del rodaje ese dato falta. Una doble anotación
 del 20 % daría una estimación del acuerdo sobre unos siete episodios, demasiado
 imprecisa para cambiar ninguna conclusión. En su lugar (octubre de 2026):
 
 - **revisión dirigida** de los 8 clips del rodaje donde dos registros humanos
   discrepan o la anotación tiene una señal estructural de error, elegidos con
   criterios que no miran al modelo; revisión **asistida por IA** (Claude propuso las
-  respuestas leyendo los cuadros, el revisor las validó; acuerdo 314/318) y sin
-  mostrar alertas ni métricas. Corrigió trayectorias partidas en los cruces de P7,
+  respuestas leyendo los cuadros; el revisor había contestado 50 por su cuenta y aceptó el
+  resto en conjunto; quedaron iguales 314 de 318, que no es un acuerdo entre dos anotadores
+  independientes) y sin mostrar alertas ni métricas. Corrigió trayectorias partidas en los cruces de P7,
   bordes de chaleco y un episodio marcado antes de que la cabeza fuera visible.
   Constancia completa: [`revision_dirigida_2026-10/`](revision_dirigida_2026-10/README.md);
 - **análisis de sensibilidad a los bordes** (GT-02): cuánto cambia cada conclusión
-  si la referencia tuviera los bordes corridos (`docs` del proyecto, piloto 134).
+  si la referencia tuviera los bordes corridos (piloto 134 en el cuaderno interno; el
+  resultado final, en
+  [`results/gen2/GT-02`](https://github.com/simonll4/e-ovrt_experimental-setup/tree/main/results/gen2/GT-02)).
 
 **Lo que sigue sin existir:** un coeficiente de acuerdo entre anotadores. Mitigaciones
 que sí existen y conviene citar:
@@ -324,10 +421,12 @@ que sí existen y conviene citar:
 - las **marcas del operador** al recortar cada toma (`ficha-eventos-rodaje.md`,
   anteriores a la anotación; no son una medición independiente del video)
   concuerdan con los inicios del GT corregido: 32 de 33 dentro de 0,5 s y 33 de 33
-  dentro de 1 s;
-- el rodaje es **guionado**: qué condición ocurre en cada toma estaba decidido
-  antes de filmar, así que la identidad de los episodios no depende del criterio
-  del anotador, solo sus bordes.
+  dentro de 1 s. Antes de la revisión de octubre eran 29 y 30; parte de la suba es por
+  construcción, porque varios clips se eligieron justamente por no coincidir. Los finales
+  coinciden menos: 22 de 33 dentro de 1 s, con una diferencia máxima de 3,3 s;
+- el rodaje es **guionado**: qué condición ocurre en cada toma estaba decidido antes de
+  filmar. Del criterio del anotador dependen los bordes y, cuando la persona queda tapada o
+  hay un corte breve, si un tramo se cuenta como uno o como dos episodios.
 
 ### L3 — Seis clips con huecos `unknown` adjudicados (F-GT1)
 
@@ -348,16 +447,20 @@ banco, auditable). Aplicado con `apply_adjudications.py`, que **solo convierte
 `unknown`** y se niega a pisar un valor explícito del anotador. Efecto: 6 clips
 2→1 episodios (41→35), y 5 avisos de censura por dimensionamiento desaparecen.
 
-**Consecuencia:** 6 de los 35 episodios (17%) tienen bordes que dependen de un
-juicio declarado sobre tramos no observables, no solo de la imagen.
+**Consecuencia** (✎ corregido el 2026-12-25; decía 6): 8 de los 33 episodios del rodaje
+(24 %) dependen de un juicio declarado sobre tramos en los que no se veía el casco o el
+chaleco, y no solo de la imagen. Son los seis de arriba y los dos cruces de P7 (`a_p7_c02` y
+`a_p7_c03`), donde la revisión de octubre completó los cuadros en que otra persona tapaba al
+actor. (El «41→35» de
+arriba es de agosto de 2026, con el rodaje solo; ver la tabla de §1.)
 
 ### L4 — Un solo bloque, material guionado — **PARCIALMENTE LEVANTADA (2026-08-06)**
 
-34 de los 39 clips son Bloque A: **rodaje guionado**, un escenario controlado,
-mismos actores y locación. Desde el 2026-08-06/07 hay **5 clips de obra real no
-guionada** (estrato B, §1.1) con GT humano, licencia registrada, **3 episodios
+34 de los 47 clips son Bloque A: **rodaje guionado**, un escenario controlado,
+mismos actores y locación. Los otros 13 son de **obra real no
+guionada** (estrato B, §1.1), con GT humano, licencia registrada, **2 episodios
 evaluables** y **el único clip soak del banco**: la generalización a obra real deja de estar sin medir,
-pero se mide con **n = 3 episodios**, así que la limitación se reformula en vez
+pero se mide con **n = 2 episodios**, así que la limitación se reformula en vez
 de desaparecer:
 
 > el banco mide obra real, con un intervalo de confianza que hay que declarar. Las
@@ -374,23 +477,43 @@ hereda ese problema: licencia registrada (§Material de VIDEO de
 
 ### L5 — Escenarios desbalanceados
 
-P1 aporta 12 clips y P8 solo 1. Los agregados por condición están dominados por
-P1/P2 (17 de 39). **Reportar por escenario además del agregado**, igual que la
+P1 aporta 13 clips y P8 solo 1. Los agregados por condición están dominados por
+P1/P2 (18 de los 47 clips y 18 de los 35 episodios). **Reportar por escenario además del agregado**, igual que la
 regla de `bench_v3` para estratos — y, desde que hay dos bloques, **también por
 bloque**.
 
 ## 4. Regenerar
 
+**Comprobar los episodios sin tener los videos.** Alcanza con lo que está en git: las
+anotaciones corregidas, la ficha y los datos técnicos de cada clip. No toca el banco; escribe
+en `tmp/`, que git ignora.
+
+```bash
+mkdir -p tmp/gt; banco=datasets/processed/clip_bench
+for x in $banco/annotations/*.xml; do id=$(basename "$x" .xml)
+  python3 datasets/scripts/videogt/derive_clip_gt.py --xml "$x" \
+      --clip-yaml $banco/meta/$id.clip.yaml --info $banco/meta/$id.info.json \
+      --out tmp/gt/$id.json > /dev/null
+done
+diff -r tmp/gt $banco/gt && echo "los 47 iguales"
+```
+
+**Rehacer el banco desde los exports de CVAT.** Hacen falta los videos y los exports, que no
+están en git. El rodaje:
+
 ```bash
 cd e-ovrt_datasets
 # (1) dividir el export de proyecto de CVAT — solo rodaje
 python3 datasets/scripts/videogt/split_cvat_project.py \
-    --xml ../rodaje-anotado/annotations.xml \
+    --xml <export-de-cvat>/annotations.xml \
     --out-dir datasets-videos/corrected --match '^a_p[0-9]+_c[0-9]+$'
-# (2) aplicar adjudicaciones declaradas + (3) derivar + (4) promover
+# (2) aplicar las decisiones firmadas en cada clip.yaml, en este orden
+#     + (3) derivar + (4) promover
 for y in datasets-videos/a_p*.clip.yaml; do id=$(basename "$y" .clip.yaml)
-  python3 datasets/scripts/videogt/apply_adjudications.py \
-      --xml datasets-videos/corrected/$id.xml --clip-yaml "$y"
+  for paso in apply_adjudications apply_identity_corrections apply_attribute_corrections; do
+    python3 datasets/scripts/videogt/$paso.py \
+        --xml datasets-videos/corrected/$id.xml --clip-yaml "$y"
+  done
   python3 datasets/scripts/videogt/derive_clip_gt.py --xml datasets-videos/corrected/$id.xml \
       --clip-yaml "$y" --info datasets-videos/clips/$id.info.json \
       --out datasets-videos/gt/$id.json
@@ -419,6 +542,9 @@ python3 datasets/scripts/bench/build_clip_bench.py
 cd datasets/processed/clip_bench && sha256sum -c clip_bench.sha256
 ```
 
-Determinista: mismo export + mismos `clip.yaml` → mismo `manifest.yaml` sha256. El
+Determinista: mismo export + mismos `clip.yaml` → mismo `manifest.yaml` y mismo
+`clip_bench.sha256`. El
 `apply_attribute_corrections` es idempotente y **falla cerrado** si el export cambió por
 debajo de una corrección firmada, así que la cadena se puede re-correr entera sin miedo.
+Los tres pasos de (2) son obligatorios: sin las correcciones de identidad y de atributos,
+`a_p1_c05` y `a_p7_c03` vuelven a salir partidos en dos episodios.

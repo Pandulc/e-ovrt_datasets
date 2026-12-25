@@ -1,5 +1,9 @@
 # Protocolo Experimental de Detección de Ausencia de EPP
 
+> **Es archivo: el plan de junio de 2026 para medir la falta de casco y de chaleco sobre el primer banco.** Lo que se midió
+> después está en los [resultados finales](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/results/README.md), y el
+> banco de hoy es [`bench_v3`](../registry/bench_v3.md).
+
 Fecha: 2026-06-18
 Versión: 1.0
 Proyecto: **E-OVRT-VDP** — repo `e-ovrt_datasets`

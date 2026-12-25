@@ -1,5 +1,8 @@
 # Evaluación de candidato: `ppe-dataset` (Roboflow "PPE 6 classes" v6) — RECHAZADO para BENCH (2026-07-23)
 
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica. No
+> hacen falta para entender esta página.
+
 Candidato agregado por el usuario en `datasets/raw/ppe-dataset/` (rbyz/ppe-6-classes-ntld9
 v6, licencia MIT, export 2025-07-09). Análisis completo con el protocolo S0 del plan maestro
 (`docs/operacion/62` §3, repo docs): integridad, GT, dominio visual, solapamiento.

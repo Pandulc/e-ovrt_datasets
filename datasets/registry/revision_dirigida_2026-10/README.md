@@ -1,5 +1,8 @@
 # Revisión dirigida del GT del banco temporal (octubre de 2026)
 
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica. No
+> hacen falta para entender esta página.
+
 **Qué es.** La constancia de una revisión de la referencia temporal (GT) del rodaje, hecha
 en lugar de una doble anotación al azar. Atiende la limitación de una referencia sin segunda
 revisión. Todo lo que se cita acá está en esta carpeta o en el repo;
@@ -20,8 +23,8 @@ modelo** (ni alertas ni métricas):
 
 Se escanearon los 47 clips del banco con los mismos criterios estructurales. `a_p4_c02`,
 `a_p5_c01` y `a_p9_c06` tienen cajas de un cuadro al entrar o salir de cuadro, **sin efecto
-sobre ningún episodio**, y no se revisaron. Los 13 clips de obra real ya tenían una revisión
-a ciegas de sus episodios (estrato B) y no tienen cajas sueltas.
+sobre ningún episodio**, y no se revisaron. Los episodios de obra real vigentes en agosto
+ya habían tenido una revisión a ciegas (estrato B), y esos 13 clips no tienen cajas sueltas.
 
 ## 2. Cómo se revisó
 
@@ -34,7 +37,10 @@ a ciegas de sus episodios (estrato B) y no tienen cajas sueltas.
   mismos cuadros, con una justificación por caso que señala el rasgo que decide cada respuesta
   (`propuesta_claude.json`), y las validó el revisor del equipo (`simon`). El revisor había
   respondido antes 50 de las 318 por su cuenta (`respuestas.antes-de-propuesta.json`).
-  **Acuerdo entre ambos: 314 de 318 (98,7 %).** Las 4 diferencias son cuadros de identidad
+  **Acuerdo entre ambos: 314 de 318 (98,7 %).** No mide el acuerdo entre dos anotadores independientes: las 50 respuestas
+  previas son todas del cruce de `a_p7_c02` y coincidieron 46; las otras 268 las aceptó después de ver la propuesta, en una
+  sola declaración. La vista no mostraba las alertas, pero la IA ya había visto las de la etapa de desarrollo.
+  Las 4 diferencias son cuadros de identidad
   donde las dos personas se superponen en la caja: el revisor respondió «no se distingue» y la
   propuesta, P o Q. Manda el revisor.
 - La validación final la declaró el revisor por escrito («todo validado, es correcto todas tus
@@ -94,7 +100,7 @@ copiadas en `correcciones/`.
   (`3f14f50a…`) **no cambia, porque no cubre el GT** (lista los clips y sus videos): para
   identificar la versión de la referencia hay que citar la de `clip_bench.sha256`.
 
-## 5. Efecto sobre las campañas de la generación 1 (informativo)
+## 5. Efecto sobre las campañas de la etapa de desarrollo (informativo)
 
 Mismas alertas, mismo evaluador; antes, el GT anterior reproduce exactamente las cifras
 publicadas (control). Detalle: `docs/operacion/datos/134-piloto-gt02-sensibilidad-bordes/gt_corregido_efecto.json`.
@@ -119,7 +125,7 @@ inicio). Con el GT anterior —partido en el mismo lugar— esa alerta tardía c
 episodio que empezaba a los 13,2 s y contaba como acierto; con el GT corregido es un episodio
 perdido. **La referencia anterior premiaba a la granularidad por sujeto justo donde su
 rastreador falla.** Las conclusiones comparativas se mantienen (sujeto por encima de escena
-en cada densidad; el campeón por encima de base-560; E-DIR, la fusión y bare_head por debajo),
+en cada densidad; el perfil operativo por encima de base-560; E-DIR, la fusión y bare_head por debajo),
 pero con márgenes menores.
 
 **Sensibilidad a los bordes sobre el GT corregido** (GT-02: 5.000 referencias simuladas con
@@ -131,11 +137,15 @@ cada borde corrido al azar hasta ±0,5 s, la misma para todas las campañas; det
 |---|---|---|
 | Ganancia por identidad (G1 > T1) | 100 % · rango [+0,056; +0,141] | **91,0 %** · rango **[0,000; +0,058]**, media +0,039 |
 | Sujeto > escena en cada densidad | 100 % | 100 % |
-| Campeón ≥ base-560 · E-DIR, fusión y bare_head por debajo · FP en obra real escena < sujeto | ≥ 99,98 % | 100 % |
+| Perfil operativo ≥ base-560 · E-DIR, fusión y bare_head por debajo · FP en obra real escena < sujeto | ≥ 99,98 % | 100 % |
 
 Con ±1 s, la ganancia por identidad es positiva en el 75 % de las referencias (rango
 [−0,029; +0,075]). **Leída con la referencia corregida, la ganancia por identidad es chica y
 sensible a la precisión del inicio anotado**; las demás conclusiones comparativas no cambian.
 
-Estas cifras son de la generación 1 (validación inicial). La evaluación final (generación 2)
-usa el GT corregido.
+Estas cifras son de la etapa de desarrollo, con el primer algoritmo de seguimiento de personas. Los resultados finales usan
+esta misma referencia corregida y otro algoritmo, BoT-SORT: la F1 es 0,955 por persona y 0,841 por escena, y la ventaja se
+sostiene en el 100 % de las referencias simuladas con los bordes corridos hasta medio segundo
+([GT-02](https://github.com/simonll4/e-ovrt_experimental-setup/tree/main/results/gen2/GT-02)). Esa ventaja junta dos
+cosas: llevar la cuenta de cada identidad por separado y no juzgar a quien se ve con poca confianza. Ninguna de las dos, por separado, se
+distingue de cero ([DEN-07](https://github.com/simonll4/e-ovrt_experimental-setup/tree/main/results/gen2/DEN-07)).

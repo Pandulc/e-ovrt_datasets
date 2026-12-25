@@ -1,11 +1,14 @@
-# Validation Scripts
+# Revisar una descarga
 
-Scripts iniciales para inspeccionar datasets crudos antes de conversion.
-
-## Uso
+Antes de convertir una fuente conviene contar lo que se bajó:
 
 ```bash
 datasets/scripts/validate/summarize_raw_dataset.sh chv
 ```
 
-El resumen registra conteos de archivos, imagenes y posibles anotaciones. Despues de cada descarga, copiar los datos relevantes a `datasets/registry/download_log.md` y `datasets/registry/datasets_metadata.yaml`.
+El nombre es el de la carpeta dentro de `datasets/raw/`. El script muestra cuántas imágenes hay, cuántos archivos de anotaciones
+de cada tipo y cuánto ocupa todo. Los valores esperados están en
+[las fuentes de imágenes](../../documentation/datasets_reference.md).
+
+Si se agrega una fuente nueva, sus datos se copian al [registro de descargas](../../registry/download_log.md) y a
+[`datasets_metadata.yaml`](../../registry/datasets_metadata.yaml).

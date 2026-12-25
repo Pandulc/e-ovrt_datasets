@@ -1,4 +1,7 @@
-"""Verifica que TRAIN y BENCH no compartan imágenes/escenas (spec §8.5, G5)."""
+"""Avisa si las carpetas de TRAIN y BENCH comparten algún nombre de archivo (spec §8.5, G5).
+
+No detecta la misma foto con otro nombre ni dos fotos de la misma escena.
+"""
 import argparse
 from pathlib import Path
 

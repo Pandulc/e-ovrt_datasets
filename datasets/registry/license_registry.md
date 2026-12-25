@@ -1,6 +1,25 @@
-# License Registry
+# Registro de licencias
 
-Registro operativo de licencias, permisos de uso y restricciones de redistribucion.
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica. No
+> hacen falta para entender esta página.
+
+**En pocas palabras.** El código de los repositorios tiene licencia propia (MIT). Los datos, los videos y los modelos
+conservan la de su origen:
+
+| Material | Licencia | ¿Se publica? |
+|---|---|---|
+| Construction Site Safety y SHEL5K | CC BY 4.0 | Las imágenes no: se bajan de su origen. Sus anotaciones, sí, con atribución |
+| PPE Siabar | CC BY 4.0 | Solo su ficha y los conteos de la conversión |
+| CHV | Sin licencia formal; sus autores la declaran de uso libre y piden la cita | Las imágenes no. Las anotaciones convertidas, sí |
+| MOCS, la copia de Roboflow | CC BY 4.0, según quien la subió. No se verificó en el original | No: se baja de su origen |
+| Clips del rodaje propio | Material del equipo, en el que se ven sus integrantes | Con acceso autorizado, en la carpeta de evidencia |
+| Clips de obra real | Licencia estándar de YouTube | No: se cita el canal del que salieron |
+| Grounding DINO, tiny y base | Apache-2.0 | No se copian acá: se bajan de su origen |
+| YOLOE-26 | AGPL-3.0 | Ídem. Quien despliegue la plataforma con YOLOE queda alcanzado por esa licencia |
+
+El resto de la página es el registro completo, con lo que se verificó en cada caso y cuándo.
+
+## Imágenes
 
 | Dataset | Fuente | Licencia declarada | Estado | Notas |
 |---|---|---|---|---|
@@ -8,7 +27,7 @@ Registro operativo de licencias, permisos de uso y restricciones de redistribuci
 | ppe_siabar | https://universe.roboflow.com/siabar/ppe-dataset-for-workplace-safety | CC BY 4.0 | Aprobado | Verificada en Roboflow Universe. Habilitado para TRAIN. Permite uso académico y redistribución con atribución. |
 | construction_safety_hardhat | https://www.kaggle.com/datasets/muhammetzualli/construction-safety-image-classification-system | CC0 (Public Domain) | No disponible | URL inválida al 2026-06-18. Dataset descartado del pipeline v2. |
 | SH17 | https://github.com/ahmadmughees/SH17dataset | CC BY-NC-SA 4.0 | Verificada en README | Dataset completo descargado desde Kaggle; respetar uso no comercial y share-alike. |
-| SHEL5K | https://data.mendeley.com/datasets/9rcv8mm682/4 | CC BY 4.0 | Aprobado | Verificada en pagina Mendeley. Version 4 / DOI 10.17632/9rcv8mm682.4; atribucion obligatoria. ✎ 2026-07-23: promovido a estrato de bench_v3 (5.000 imgs, doc 66) y fuente canonical_v2; solo se versionan anotaciones derivadas (imagenes raw gitignoradas). |
+| SHEL5K | https://data.mendeley.com/datasets/9rcv8mm682/4 | CC BY 4.0 | Aprobado | Verificada en pagina Mendeley. Version 4 / DOI 10.17632/9rcv8mm682.4; atribucion obligatoria. ✎ 2026-07-23: promovido a estrato de bench_v3 (5.000 imgs, doc 66) y fuente canonical_v2; se versionan las anotaciones originales (XML) y las derivadas; las imagenes, no. |
 | coco_val2017 | https://images.cocodataset.org/zips/val2017.zip (https://cocodataset.org/#termsofuse) | Anotaciones: CC BY 4.0; imagenes: segun terminos de Flickr (sin licencia propia del consorcio COCO) | Aprobado (solo uso local de evaluacion, SIN redistribucion) | Descargado 2026-08-17 para el arnes de retencion de vocabulario abierto del tier T2 (ADR-017/D-FT-14). Gitignorado entero (.gitignore:44-50); no se redistribuye ni se commitea. |
 | CHV | https://github.com/ZijianWang-ZW/PPE_detection | Grant informal de los autores ("open for free use") + cita; SIN licencia formal (SPDX: none) | Aprobado (uso academico/evaluacion, SIN redistribucion de imagenes) | Verificacion 2026-07-29, ver seccion abajo. Cita obligatoria: wang2021ppe. Cumplimos la restriccion por construccion: imagenes raw gitignoradas, solo se versionan anotaciones derivadas en bench_v3.json. |
 | Construction-PPE | https://docs.ultralytics.com/datasets/detect/construction-ppe/ | AGPL-3.0 | Verificada localmente | Archivo `LICENSE` incluido en descarga; documentar implicancias antes de redistribucion. |
@@ -32,8 +51,8 @@ identificables, y ahi el cuidado es real (ver las salvedades y los caveats mas a
 
 | Material | Origen | Uso en la tesis | Licencia / base de uso | Estado |
 |---|---|---|---|---|
-| **Rodaje propio 2026-07-25** (Bloque A) — 34 clips del banco, 35 episodios | grabacion propia con OAK-D Pro PoE + camara IP; participantes: integrantes del proyecto, actuando segun guion (doc 69: ACTOR A / ACTOR B) | **El banco de medicion**: las 12 campanas de Nivel B (T1/T2/G1/D1/H1/B1 + R1–R6) | Material propio. **Las personas que aparecen en cuadro son los propios integrantes del proyecto**, actuando segun el guion del doc 69: son a la vez los sujetos y los responsables del material, y **no hay terceros en cuadro**. Las situaciones son **actuadas**, no documentan conducta laboral real de nadie | ✅ **Resuelto por declaracion (usuario, 2026-08-05).** Lo administrativo lo maneja el equipo por su cuenta y la identificacion del responsable va **en el informe**, no en este registro. Queda disponible por si la facultad lo pide: [`plantilla-consentimiento-audiovisual.md`](plantilla-consentimiento-audiovisual.md) |
-| **Lote de internet** (Bloque B) — 14 clips (`v01_c01`…`v10_c01`) de 10 videos fuente (`raw/1.1.mp4`…`10.1.mp4`) | **Canal de YouTube `@HospitalConstruction`** — https://www.youtube.com/@HospitalConstruction. Serie de seguimiento de la construccion de un hospital; el material usado son las subidas de *footage* a velocidad original (no los time-lapse de la serie). Ejemplo verificado: subido 2015-04-05, grabado 2015-03-28 | Validez externa: obra real no guionada. **Levanta L4.** ✎ **2026-08-09 (doc 111): el lote quedo CERRADO — 13 de los 14 con GT humano, promovidos al banco** (5 positivos de episodio —4 evaluables, 1 censurado por A1— y 8 negativos, incluido el soak `v06_c01` y el unico negativo nocturno `v04_c03`). **`v08_c01` excluido con causa declarada** (decision del usuario: el lote ya cumplio su funcion; doc 57 §7.6 — no es un pendiente). La clasificacion previa "13× P5, 1× P8" era expectativa de curacion: el GT la desmintio en 6 de los 13 (los positivos reales estaban todos etiquetados P5/P8 mal, y `v06_c01`/`v03_c02` vuelven a P5 solo tras correccion firmada) | **Uso academico/evaluativo con cita, SIN redistribucion** (NO es un otorgamiento de licencia — ver Salvedad 1). Se cita el canal como fuente de las escenas. ✎ **2026-09-23: la condicion se sostiene en DOS superficies, no solo en una.** (a) En el repositorio, por construccion: los `.mp4` estan gitignorados y solo se versionan anotaciones derivadas, previews y nombres de archivo. (b) En el **paquete de evidencia para el jurado**, por exclusion explicita: `scripts/empaquetar_evidencia.py` los manda al respaldo privado y nunca a la carpeta compartida, que en su lugar lleva la atribucion al canal y a la [lista de reproduccion](https://www.youtube.com/playlist?list=PLVG3-xIaXtKzAC9JJnZJUY4aBCg0BNPKV) para ir a buscar el original. **El gitignore ya no alcanza como garantia**: quien agregue un canal de distribucion nuevo tiene que replicar la exclusion ahi | **Aprobado**, con 1 salvedad de encuadre + 2 caveats metodologicos (abajo) |
+| **Rodaje propio 2026-07-25** (Bloque A) — 34 clips del banco, 33 episodios | grabacion propia con OAK-D Pro PoE + camara IP; participantes: integrantes del proyecto, actuando segun guion (doc 69: ACTOR A / ACTOR B) | **El banco de medicion** de las alertas, en la etapa de desarrollo y en los resultados finales | Material propio. **Las personas que aparecen en cuadro son los propios integrantes del proyecto**, actuando segun el guion del doc 69: son a la vez los sujetos y los responsables del material, y **no hay terceros en cuadro**. Las situaciones son **actuadas**, no documentan conducta laboral real de nadie | ✅ **Resuelto por declaracion (equipo, 2026-08-05).** Lo administrativo lo maneja el equipo por su cuenta y la identificacion del responsable va **en el informe**, no en este registro. Queda disponible por si la facultad lo pide: [`plantilla-consentimiento-audiovisual.md`](plantilla-consentimiento-audiovisual.md) |
+| **Lote de internet** (Bloque B) — 14 clips (`v01_c01`…`v10_c01`) de 10 videos fuente (`raw/1.1.mp4`…`10.1.mp4`) | **Canal de YouTube `@HospitalConstruction`** — https://www.youtube.com/@HospitalConstruction. Serie de seguimiento de la construccion de un hospital; el material usado son las subidas de *footage* a velocidad original (no los time-lapse de la serie). Ejemplo verificado: subido 2015-04-05, grabado 2015-03-28 | Validez externa: obra real no guionada. **Levanta L4.** ✎ **2026-08-09 (doc 111): el lote quedo CERRADO — 13 de los 14 con GT humano, promovidos al banco** (2 con un episodio sin casco, `v01_c02` y `v04_c01`, y 11 negativos, incluidos el soak `v06_c01` y dos nocturnos, `v04_c02` y `v04_c03`; antes de la revision ciega de ese mismo dia eran 5 y 8). **`v08_c01` excluido con causa declarada** (decision del equipo: el lote ya cumplio su funcion; doc 57 §7.6 — no es un pendiente). La clasificacion previa "13× P5, 1× P8" era expectativa de curacion: el GT la desmintio en 6 de los 13 (los positivos reales estaban todos etiquetados P5/P8 mal, y `v06_c01`/`v03_c02` vuelven a P5 solo tras correccion firmada) | **Uso academico/evaluativo con cita, SIN redistribucion** (NO es un otorgamiento de licencia — ver Salvedad 1). Se cita el canal como fuente de las escenas. ✎ **2026-09-23: la condicion se sostiene en DOS superficies, no solo en una.** (a) En el repositorio, por construccion: los `.mp4` estan gitignorados y solo se versionan anotaciones derivadas, previews y nombres de archivo. (b) En el **paquete de evidencia para el jurado**, por exclusion explicita: `scripts/empaquetar_evidencia.py` los manda al respaldo privado y nunca a la carpeta compartida, que en su lugar lleva la atribucion al canal y a la [lista de reproduccion](https://www.youtube.com/playlist?list=PLVG3-xIaXtKzAC9JJnZJUY4aBCg0BNPKV) para ir a buscar el original. **El gitignore ya no alcanza como garantia**: quien agregue un canal de distribucion nuevo tiene que replicar la exclusion ahi | **Aprobado**, con 1 salvedad de encuadre + 2 caveats metodologicos (abajo) |
 | `cb_b01_p7` (retirado) | obra real, Bloque B | ninguno — retirado del banco 2026-08-03 | sin registrar | **Retirado**: motivo #1 licencia/consentimiento sin registrar + GT por IA. Ver `processed/clip_bench/_retired/cb_b01_p7/MOTIVO.md` |
 
 ### Lote de internet — declaracion para el informe y las dos salvedades
@@ -43,6 +62,7 @@ del canal publico de YouTube `@HospitalConstruction`, citado como fuente. El mat
 usa con fines academicos y de evaluacion; los videos no se redistribuyen: el repositorio
 versiona unicamente anotaciones derivadas, previsualizaciones de baja resolucion y
 nombres de archivo."* Es la misma postura ya adoptada y documentada para el estrato `chv`.
+✎ 2026-12-25: hoy el repositorio no incluye previsualizaciones de ese material.
 
 ✎ **2026-09-23 — esta declaracion ya esta publicada y NO se toca.** El informe final v0.1
 la afirma en §17.5 ("los videos maestros ... no se redistribuyen"), en el Anexo F y en la
@@ -125,11 +145,11 @@ recolectada de forma independiente (model cards y binario), no son copiadas del 
 resto de la cadena (`transformers` 5.12.1 es Apache 2.0). Que significa para este
 trabajo, con los hechos a la vista:
 
-- **Uso efectivo: medicion y contraste, no produccion.** YOLOE se corrio en el bench de
-  imagenes y en el plano realtime, y **quedo descartado con causa medida** para CR-01 y
-  CR-02 (AP `bare_head` 0,000 en las 4 tallas; F-RT2). Ningún resultado del núcleo
-  **ZERO-SHOT vigente** depende de sus pesos; si la jornada E-04 produce un GO de T1,
-  esta frase se revisa (el checkpoint T1 sería un resultado que sí depende de ellos).
+- **Uso efectivo: medicion y contraste, no produccion.** El perfil que la plataforma usa
+  por defecto es Grounding DINO tiny (Apache-2.0). `yoloe-26s` y `yoloe-26x` son dos de los
+  tres perfiles de contraste: sus resultados finales, en imagenes, en video y en vivo, sí
+  dependen de estos pesos, y tambien los dos checkpoints del ajuste fino, que parten de
+  `yoloe-26s`.
 - **No se redistribuyen pesos.** `models/**` esta gitignorado; se re-descargan con
   `make download-models`. Vale para las tres familias.
 - **El alcance AGPL es el adaptador, no el proyecto entero** (verificado 2026-08-10):
@@ -140,23 +160,22 @@ trabajo, con los hechos a la vista:
   una instalacion sin ese extra no lo trae. La obligacion de AGPL se activa al
   **distribuir** o al **ofrecer el servicio por red a terceros**; el uso de esta tesis es
   local y academico.
-- **DECISION PENDIENTE DEL USUARIO:** los repos **no tienen archivo `LICENSE`**
-  (verificado en `e-ovrt_media-plane`). Antes de publicar cualquiera de los repos hay que
-  elegir licencia propia y resolver la convivencia con el adaptador AGPL — por ejemplo
-  aislarlo como componente opcional. **No es un bloqueo para defender**, si para publicar.
+- **Licencia de los repositorios** (resuelto antes de publicarlos): los cinco de codigo y
+  datos tienen licencia MIT y el de documentacion, CC BY 4.0; cada uno trae su archivo
+  `LICENSE`. El adaptador de YOLOE queda como componente opcional: quien lo use en un
+  despliegue propio tiene que cumplir la AGPL-3.0 de `ultralytics`.
 
 **Al citar en el informe:** nombrar las tres familias con su licencia; para YOLOE decir
 explicitamente AGPL-3.0 y que se uso como contraste medido. La comparacion es legitima:
 todo lo reportado es evaluacion, no redistribucion.
 
-### Checkpoint derivado T1 (si la jornada lo produce) — POSICIÓN FIRMADA 2026-08-15
+### Checkpoints ajustados (los dos tramos del ajuste fino) — posición aprobada el 2026-08-15
 
 El peso base (`yoloe-26s-seg.pt`) y el trainer (`ultralytics` 8.4.86) son
-AGPL-3.0. En lectura conservadora, el checkpoint fine-tuneado hereda esa obligación.
-**Posición aprobada por el usuario el 2026-08-15** (*decía: "posición propuesta,
-pendiente de firma del usuario"*): uso local y académico; el
-checkpoint no se redistribuye, no se commitea y no se publica con la tesis. Si la
-defensa exigiera publicarlo, se publicaría bajo AGPL-3.0.
+AGPL-3.0. En lectura conservadora, los dos checkpoints ajustados heredan esa obligación.
+**Posición del equipo:** uso local y académico; los checkpoints no se redistribuyen, no
+se commitean y no se publican con la tesis. Si la defensa exigiera publicarlos, se
+publicarían bajo AGPL-3.0.
 
 ### `mobileclip2_b.ts` — licencia del asset
 
@@ -172,7 +191,7 @@ defensa exigiera publicarlo, se publicaría bajo AGPL-3.0.
 - **Upstream identificado:** Apple `ml-mobileclip`, que publica MobileCLIP2 y separa
   `LICENSE_MODELS`: https://github.com/apple/ml-mobileclip/blob/main/LICENSE_MODELS
 - **Estado:** `NOASSERTION` para el binario redistribuido por Ultralytics — **ratificado
-  por el usuario el 2026-08-15**. El release
+  por el equipo el 2026-08-15**. El release
   prueba origen y hash, pero no adjunta una licencia específica al asset que permita
   afirmar que conserva byte a byte el estatuto del checkpoint upstream. La licencia
   oficial de modelos de Apple es sólo para investigación y condiciona derivados y
@@ -184,9 +203,9 @@ Riesgo declarado: el asset (253 MB) viajó a Mendieta dentro del bundle r20 el
 2026-08-13 como dependencia técnica del text-encoder de YOLOE, para uso privado de
 investigación y sin redistribución. La política “al clúster sólo sube material CC BY
 4.0” del doc 100 §6.3 se enunció para datos; esta fila extiende el registro a assets
-de modelo. ~~Decisión final del usuario pendiente.~~
+de modelo. 
 
-✎ **2026-08-15 — EXCEPCIÓN RATIFICADA POR EL USUARIO.** La subida de
+✎ **2026-08-15 — EXCEPCIÓN RATIFICADA POR EL EQUIPO.** La subida de
 `mobileclip2_b.ts` a Mendieta queda registrada como **excepción explícita y acotada** a
 la política del doc 100 §6.3, con estos límites:
 

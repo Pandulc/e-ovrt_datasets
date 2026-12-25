@@ -1,5 +1,7 @@
 # Realineamiento fine-tuning CR-01/CR-02
 
+> **Es archivo: un análisis de junio de 2026.** No cuenta cómo funciona hoy; eso está en [el README](../../README.md).
+
 Fecha: 2026-06-10
 
 ## Cambio de criterio

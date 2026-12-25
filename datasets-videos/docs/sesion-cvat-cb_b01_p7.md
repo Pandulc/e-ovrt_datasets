@@ -1,5 +1,8 @@
 # Hoja de ruta: pasada humana en CVAT sobre `cb_b01_p7`
 
+> **Es archivo: las notas para anotar un clip de prueba que después se retiró del banco.** Cómo se anota hoy está en
+> [`etiquetado-cvat.md`](etiquetado-cvat.md).
+
 Guía específica para la sesión de corrección de este clip. Las reglas generales de
 decisión están en [`etiquetado-cvat.md`](./etiquetado-cvat.md) §7 (leelas antes);
 los pasos operativos (crear task, importar, exportar) en [`../GUIA-CVAT.md`](../GUIA-CVAT.md).

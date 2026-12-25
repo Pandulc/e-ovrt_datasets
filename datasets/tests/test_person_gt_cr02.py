@@ -46,9 +46,11 @@ CSS_CLASSES = [
 ]
 CSS_NEGATIVES = {"NO-Safety Vest": "no_vest"}
 
+# En un clon recién bajado la carpeta existe, porque git guarda su data.yaml, pero faltan las etiquetas. Se mira lo que se lee.
 needs_raw = pytest.mark.skipif(
-    not (RAW_CSS.is_dir() and all(p.exists() for p in COCOS_CURADOS)),
-    reason="raw de construction_site_safety no presente (suite sintetica)",
+    not (all((RAW_CSS / split / "labels").is_dir() for split in ("valid", "test"))
+         and all(p.exists() for p in COCOS_CURADOS)),
+    reason="faltan las etiquetas originales de construction_site_safety, que no se publican",
 )
 
 

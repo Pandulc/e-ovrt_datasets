@@ -1,5 +1,7 @@
 # Estrategia de videos stock para evaluacion del pipeline
 
+> **Es archivo: un plan de junio de 2026.** No cuenta cómo funciona hoy; eso está en [el README](../../README.md).
+
 Fecha: 2026-06-16
 
 ## Contexto

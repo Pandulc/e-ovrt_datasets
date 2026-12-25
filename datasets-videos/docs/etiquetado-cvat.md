@@ -6,8 +6,8 @@ Es el complemento conceptual de [`../GUIA-CVAT.md`](../GUIA-CVAT.md), que es la
 guía operativa paso a paso (levantar el servicio, importar, exportar). Si querés
 "qué botón toco", andá a la guía; si querés "por qué esto funciona así", quedate acá.
 
-El diseño completo vive en el spec:
-`docs/_archive/superpowers/specs/2026-07-11-video-gt-lab-design.md`.
+El diseño original del laboratorio, de julio de 2026, quedó en el archivo:
+[`video-gt-lab-design`](../../docs/_archive/superpowers/specs/2026-07-11-video-gt-lab-design.md).
 
 ---
 
@@ -54,8 +54,8 @@ el GT queda mal — no hay red de contención después.
 ### 2.1 Task y Job
 
 - **Task** = el trabajo sobre un clip. Cuando creás la task subís **un** `.mp4`
-  (el de `clips/`) y CVAT lo descompone en frames. Para `cb_b01_p7` son 733 frames
-  (0–732), 30 fps, ~24,4 s.
+  (el de `clips/`) y CVAT lo descompone en frames. Para `cb_b01_p7`, un clip de prueba,
+  son 733 frames (0–732), 30 fps, ~24,4 s.
 - **Job** = el espacio de anotación real dentro de la task. Con clips cortos hay
   **un solo Job** por task. Todo lo que dibujás vive en el Job.
 
@@ -271,7 +271,7 @@ El `clip.yaml` de cada clip declara la identidad y el modo de derivación
 los datos técnicos como `fps` y `n_frames` salen del `info.json` que generó la
 etapa 0, no se repiten acá). El `level` define el nivel del GT:
 
-- **`scene`** (default, lo que usa `cb_b01_p7`): el GT son episodios de
+- **`scene`** (default, lo que usan los clips del banco): el GT son episodios de
   **escena-condición**. Primero se umbrala **por track**, y los sobrevivientes se
   **fusionan** en episodios de escena. `subjects_in_evidence` = máximo de personas
   concurrentes en violación. Es el nivel que matchea el motor de alertas para las
@@ -289,8 +289,9 @@ Si la fuente del run en vivo se identifica con otro id, el evaluador no matchea 
 — por eso el `clip.yaml` es donde se fija esa identidad, no el XML.
 
 El orden "umbralar por track ANTES de fusionar" es deliberado: fusionar primero
-crearía episodios de escena que ningún individuo sostuvo, y el motor (que es 1:1
-por sujeto) los contaría como `missed`, deprimiendo el recall falsamente.
+crearía episodios de escena que ningún individuo sostuvo. El motor, cuando se lo lee
+por persona, sigue a cada una por separado y no alertaría en ellos, así que contarían
+como `missed` y bajarían el recall sin motivo.
 
 ### 5.4 El timeline legible
 
@@ -403,9 +404,9 @@ solo importan como portadoras de identidad y atributos. Prioridad del tiempo de 
    el umbralado por track — es el error más caro.
 2. **Transiciones de atributos** contra el video, con §7.1–7.3.
 3. **Personas faltantes**: hacé al menos una pasada con las anotaciones ocultas
-   (ojo del anotador sin cajas superpuestas). La pre-anotación viene del mismo
-   modelo que después se evalúa: las personas que GDINO no vio son exactamente
-   las que el sistema va a fallar — si no las agregás, el error queda invisible
+   (ojo del anotador sin cajas superpuestas). La pre-anotación viene de la
+   misma familia de modelos que después se evalúa: las personas que GDINO no vio son
+   probablemente las que el sistema va a fallar — si no las agregás, el error queda invisible
    y correlacionado (infla las métricas).
 4. Geometría de cajas: **lo justo**. No pulir al píxel; caja floja es gratis.
 

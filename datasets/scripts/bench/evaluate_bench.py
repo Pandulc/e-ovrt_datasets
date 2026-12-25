@@ -1,17 +1,22 @@
 """
 Evaluación del BENCH contra detections.jsonl del media-plane.
 
-Uso (par CURADO — el único válido para evaluación):
+Uso (ejemplo con la partición val de obra):
     python3 datasets/scripts/bench/evaluate_bench.py \
         --detections runs/run_xxx/detections.jsonl runs/run_yyy/detections.jsonl \
         --bench-coco datasets/processed/coco/bench/curated/construction_site_safety_bench_obra_val.json \
         --person-gt datasets/processed/coco/bench/curated/person_gt_bench_obra.json \
         --iou-threshold 0.5
 
-Los COCO curados viven en `datasets/processed/coco/bench/curated/` (val y test
-del núcleo bench_obra; el split test se evalúa igual con
-`construction_site_safety_bench_obra_test.json`) y se emparejan SIEMPRE con
-`person_gt_bench_obra.json`.
+Las referencias curadas están en `datasets/processed/coco/bench/curated/`. Cada parte
+de bench_v3 se evalúa por separado, contra su propio COCO y su referencia por persona:
+
+  - obra: `construction_site_safety_bench_obra_{val,test}.json` con `person_gt_bench_obra.json`;
+  - SHEL5K: `bench_stratum_shel5k.json` con `person_gt_shel5k.json`;
+  - CHV: `bench_stratum_chv.json` con `person_gt_bench_obra.json`, que no tiene personas de
+    esas imágenes: el recall de CR-01 sale vacío.
+
+La tabla completa está en `datasets/registry/bench_v3.md`, «Uso».
 
 ADVERTENCIA: el par histórico `construction_site_safety_bench.json` +
 `person_gt.json` (196 imgs, 111 violadoras) está PROHIBIDO para evaluación —

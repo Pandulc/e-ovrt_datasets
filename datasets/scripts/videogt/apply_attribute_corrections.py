@@ -18,7 +18,7 @@ coincide, corta. Eso hace la operación:
   - **a prueba de deriva**: si el XML cambió por debajo (p.ej. se re-exportó de
     CVAT con OTRA cosa), el guard salta en vez de pisar en silencio.
 
-Esquema (los 8 campos son obligatorios):
+Esquema (los 9 campos son obligatorios):
 
     annotation:
       attribute_corrections:

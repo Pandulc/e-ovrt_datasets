@@ -1,324 +1,124 @@
-# Datasets v2 — Referencia Técnica
+# Las fuentes de imágenes
 
-Fecha de corte: 2026-06-18  
-Versión del vocabulario: **canonical_v2** (`person`, `helmet`, `vest`, `bare_head`)
+De dónde sale cada conjunto de imágenes, qué anota y a qué clase común va cada una de sus clases. Las clases comunes son
+cuatro: `person` (persona), `helmet` (casco), `vest` (chaleco) y `bare_head` (cabeza descubierta).
 
-Documentación técnica de los cuatro datasets seleccionados para E-OVRT-VDP v2. Para el proceso de selección ver [`2026-06-18-metodologia-seleccion.md`](2026-06-18-metodologia-seleccion.md) y `datasets/registry/selection_scoring.csv`.
+| Fuente | Imágenes | Qué anota | Para qué se usa |
+|---|---:|---|---|
+| [Construction Site Safety](#construction-site-safety) | 2.799 | las cuatro clases | 147 son la parte de obra de `bench_v3`, el banco de imágenes; las de entrenamiento se usaron en el ajuste fino |
+| [CHV](#chv) | 1.330 | persona, casco y chaleco | todas, en `bench_v3` |
+| [SHEL5K](#shel5k) | 5.000 | persona, casco y cabeza descubierta | todas, en `bench_v3` |
+| [PPE Siabar](#ppe-siabar) | 1.607 | persona, casco y chaleco | en el ajuste fino |
 
-> Los datasets v1 (SH17, Construction-PPE, vocabulario `no_helmet`/`no_vest`) están en `legacy/documentation/`. No usar para el pipeline activo. **SHEL5K es la excepción: ES activo** — reingresó en 2026-07 como estrato de bench_v3 (5.000 imgs) y fuente canonical_v2 (la nota vieja de "no usar" era de la era v1). Ver `datasets/registry/bench_v3.md`.
->
-> ✎ 2026-08-19: las asignaciones de ROL (TRAIN/BENCH/DEMO) que aparecen por dataset en este documento son **históricas** — los roles fueron archivados el 2026-08-15 (ver `datasets/splits/DEPRECATED.md`). El benchmark vigente es `bench_v3` (sección al final).
+Las imágenes no están en git: [cómo se bajan](../scripts/download/README.md). Las licencias completas están en el
+[registro de licencias](../registry/license_registry.md) y las carpetas de cada una, en
+[cómo está organizado el repositorio](estructura-repositorio.md). El ajuste fino se hizo en el
+[repositorio de experimentos](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/finetuning/README.md).
 
----
+## Construction Site Safety
 
-## 1. Construction Site Safety v27
-
-| Campo | Valor |
+| | |
 |---|---|
-| **ID** | `construction_site_safety` |
-| **Nombre completo** | Construction Site Safety (Roboflow Universe Projects) |
-| **Fuente** | Roboflow Universe |
-| **URL** | https://universe.roboflow.com/roboflow-universe-projects/construction-site-safety |
-| **Versión** | v27 (con augmentación Roboflow en el split train) |
-| **Licencia** | CC BY 4.0 |
-| **Formato raw** | YOLOv8 (exportación Roboflow) |
-| **Descarga** | `datasets/scripts/download/download_construction_site_safety.sh` |
+| Nombre en el repositorio | `construction_site_safety` |
+| Origen | [Roboflow Universe](https://universe.roboflow.com/roboflow-universe-projects/construction-site-safety), versión 27 |
+| Licencia | CC BY 4.0 |
+| Formato | YOLO |
+| Reparto | 2.603 `train`, 114 `val`, 82 `test` |
 
-### Imágenes y splits
+| Clase común | Clase original | Cajas |
+|---|---|---:|
+| `person` | `Person` | 10.031 |
+| `helmet` | `Hardhat` | 3.551 |
+| `vest` | `Safety Vest` | 3.258 |
+| `bare_head` | `NO-Hardhat` | 2.428 |
 
-| Split | Imágenes |
-|---|---:|
-| train | 2 603 |
-| val | 114 |
-| test | 82 |
-| **Total** | **2 799** |
+No se convierten `Mask`, `NO-Mask`, `NO-Safety Vest`, `Safety Cone`, `machinery` ni `vehicle`.
 
-### Clases originales
+- **Es la única fuente que marca quién no lleva chaleco** (`NO-Safety Vest`). Esa clase no entra al vocabulario común, pero de
+  ahí sale la referencia de personas sin chaleco, `person_gt_bench_obra_v2.json`.
+- **Mezcla imágenes que no son de obra.** Por eso solo 147 de las 196 de `val` y `test` entraron al banco:
+  [qué se sacó y por qué](../registry/curation_bench_obra.md).
+- **Las imágenes de `train` son variantes** que generó Roboflow con recortes, giros y cambios de brillo. Las de `val` y `test`
+  no están modificadas de esa forma. Todas miden 640 × 640.
 
-`Hardhat`, `Mask`, `NO-Hardhat`, `NO-Mask`, `NO-Safety Vest`, `Person`, `Safety Cone`, `Safety Vest`, `machinery`, `vehicle`
+## CHV
 
-### Mapeo a canonical_v2
-
-| Clase canónica | Clase(s) original(es) |
+| | |
 |---|---|
-| `person` | `Person` |
-| `helmet` | `Hardhat` |
-| `vest` | `Safety Vest` |
-| `bare_head` | `NO-Hardhat` |
+| Nombre en el repositorio | `chv` (*Color Helmet and Vest*) |
+| Origen | [ZijianWang-ZW/PPE_detection](https://github.com/ZijianWang-ZW/PPE_detection), en GitHub; tiene una sola versión |
+| Licencia | Sin licencia formal. Los autores la declaran de uso libre y piden que se los cite: Wang et al. (2021). Las imágenes no se redistribuyen |
+| Formato | YOLO |
+| Reparto | 1.064 `train`, 133 `val`, 133 `test` |
 
-`NO-Safety Vest`, `Mask`, `NO-Mask`, `Safety Cone`, `machinery`, `vehicle` → descartadas en canonical_v2.
+| Clase común | Clase original | Cajas |
+|---|---|---:|
+| `person` | `person` | 3.887 |
+| `helmet` | `blue helmet` (508), `red helmet` (536), `white helmet` (1.195), `yellow helmet` (1.299) | 3.538 |
+| `vest` | `vest` | 1.784 |
+| `bare_head` | no la anota | — |
 
-### Anotaciones en canonical_v2
+- **No marca quién está sin casco o sin chaleco:** sirve para medir si se detecta cada cosa, no si se detecta la falta.
+- **Las imágenes tienen muchos tamaños distintos**, a diferencia de las otras tres fuentes.
 
-| Clase | Anotaciones (todos los splits) |
-|---|---:|
-| `person` | 10 031 |
-| `helmet` | 3 551 |
-| `vest` | 3 258 |
-| `bare_head` | 2 428 |
+## SHEL5K
 
-### Rol en el pipeline (histórico — roles archivados 2026-08-15)
-
-| Rol | Splits usados |
+| | |
 |---|---|
-| **TRAIN** | train |
-| **BENCH** | val + test (196 imgs en total) |
+| Nombre en el repositorio | `shel5k` |
+| Origen | [Mendeley Data, `9rcv8mm682`](https://data.mendeley.com/datasets/9rcv8mm682/4), versión 4 |
+| Licencia | CC BY 4.0 |
+| Formato | Pascal VOC (un XML por imagen) |
+| Reparto | la fuente no trae uno: 3.500 `train`, 750 `val`, 750 `test`, sorteados con semilla fija |
 
-El dataset fue la única fuente del BENCH histórico de 196 imgs (340 personas, 111 violadoras CR-01) — **superado por bench_v3**; su derivado curado (`bench_obra`) es hoy uno de los 3 estratos.
+| Clase común | Clase original | Cajas |
+|---|---|---:|
+| `person` | `person_with_helmet` (14.767), `person_no_helmet` (5.248), `person` (8) | 20.023 |
+| `helmet` | `helmet` | 19.252 |
+| `vest` | no la anota | — |
+| `bare_head` | `head` | 6.120 |
 
-### Estructura raw
+No se convierten `head_with_helmet`, porque repite la caja del casco, ni `face`.
 
-```text
-datasets/raw/construction_site_safety/
-  construction-site-safety-v27-yolov8.zip   # archivo descargado (150 MB)
-  data.yaml                                  # clases y rutas de split
-  train/
-    images/                                  # 2 603 imágenes .jpg
-    labels/                                  # 2 603 archivos .txt (YOLOv8)
-  valid/
-    images/                                  # 114 imágenes
-    labels/
-  test/
-    images/                                  # 82 imágenes
-    labels/
-```
+- **Es la que más cabezas descubiertas aporta al banco**, y distingue a las personas con casco de las que no lo llevan. De ahí
+  sale su referencia por persona, `person_gt_shel5k.json`: 20.015 personas, 5.248 sin casco.
+- **No anota chalecos**, así que no permite medir la falta de chaleco.
+- **Las imágenes son chicas**, de unos 416 × 416 píxeles.
 
-### Particularidades
+## PPE Siabar
 
-- **Augmentación**: el split `train` está augmentado por Roboflow (recortes, flips, cambios de color). Las imágenes de val y test son sin augmentar → BENCH sin sesgo por augmentación.
-- **CR-02 limitado**: `NO-Safety Vest` existe en el raw pero **no** se incluyó en canonical_v2. El GT de persona-nivel (person_gt.json — HISTÓRICO, prohibido para evaluación, ver registry/bench_v3.md; vigente: curated/person_gt_bench_obra.json) tiene `has_vest=False` para 0 personas → CR-02 no evaluable con este dataset.
-- **bare_head anotado**: única fuente del corpus con anotaciones directas de cabeza descubierta (NO-Hardhat), lo que hace viable la estrategia E1 de detección directa.
-
----
-
-## 2. CHV — Color Helmet and Vest
-
-| Campo | Valor |
+| | |
 |---|---|
-| **ID** | `chv` |
-| **Nombre completo** | CHV: Color Helmet and Vest Dataset |
-| **Fuente** | GitHub (ZijianWang-ZW/PPE_detection) |
-| **URL** | https://github.com/ZijianWang-ZW/PPE_detection |
-| **Versión** | única (sin versiones, descarga directa) |
-| **Licencia** | Open/free use per repository; verificar términos de redistribución |
-| **Formato raw** | YOLO (propio del repositorio) |
-| **Descarga** | `datasets/scripts/download/download_chv.sh` |
+| Nombre en el repositorio | `ppe_siabar` |
+| Origen | [Roboflow Universe](https://universe.roboflow.com/siabar/ppe-dataset-for-workplace-safety), versión 1 |
+| Licencia | CC BY 4.0 |
+| Formato | YOLO |
+| Reparto | 1.120 `train`, 326 `val`, 161 `test` |
 
-### Imágenes y splits
+| Clase común | Clase original | Cajas |
+|---|---|---:|
+| `person` | `Person` | 1.442 |
+| `helmet` | `Helmet` | 1.386 |
+| `vest` | `Vest` | 1.944 |
+| `bare_head` | no la anota | — |
 
-| Split | Imágenes |
-|---|---:|
-| train | 1 064 |
-| val | 133 |
-| test | 133 |
-| **Total** | **1 330** |
+`Boots` no se convierte.
 
-### Clases originales
+- **No es parte del banco.** Aporta sobre todo chalecos.
+- **Tiene muchas tomas casi iguales** de unas pocas personas que posan, además de talleres, interiores y prendas sueltas. Para
+  el ajuste fino se eligió una sola imagen de cada grupo parecido.
+- Todas las imágenes miden 640 × 640.
 
-`person`, `vest`, `blue helmet`, `red helmet`, `white helmet`, `yellow helmet`
+## Las que no quedaron
 
-Los cascos están segmentados por color. No existen clases de negación (sin casco, sin chaleco).
+- `construction_safety_hardhat`, de Kaggle, se eligió en junio de 2026 porque marcaba a las personas sin casco, pero la
+  descarga ya no existía. Nunca se bajó.
+- MOCS, en una copia de Roboflow que solo anota personas, se usó en una prueba piloto con una clase nueva. No es parte del
+  banco.
+- Las demás candidatas y sus puntajes están en la [metodología de selección](2026-06-18-metodologia-seleccion.md), y la primera
+  versión de los datos, en [`legacy/`](../../legacy/README.md).
 
-### Mapeo a canonical_v2
+## Cómo se juntan en el banco
 
-| Clase canónica | Clase(s) original(es) |
-|---|---|
-| `person` | `person` |
-| `helmet` | `blue helmet`, `red helmet`, `white helmet`, `yellow helmet` |
-| `vest` | `vest` |
-| `bare_head` | — (ausente; no aporta) |
-
-Los cuatro colores de casco se fusionan en una única clase `helmet`.
-
-### Distribución de instancias en raw
-
-| Clase original | Instancias |
-|---|---:|
-| `person` | 3 887 |
-| `vest` | 1 784 |
-| `blue helmet` | 508 |
-| `red helmet` | 536 |
-| `white helmet` | 1 195 |
-| `yellow helmet` | 1 299 |
-| **Total helmets** | **3 538** |
-
-### Anotaciones en canonical_v2
-
-| Clase | Anotaciones |
-|---|---:|
-| `person` | 3 887 |
-| `helmet` | 3 538 |
-| `vest` | 1 784 |
-| `bare_head` | 0 |
-
-### Rol en el pipeline (histórico — roles archivados 2026-08-15)
-
-| Rol | Splits usados |
-|---|---|
-| **TRAIN** | val + test |
-| **DEMO** | train (1 064 imgs) |
-
-El train de CHV se reserva para DEMO porque sus imágenes tienen alta calidad visual (sin augmentación, variedad de colores, escenas reales de obra). El val y test aportan a TRAIN.
-
-### Estructura raw
-
-```text
-datasets/raw/chv/
-  CHV_dataset.zip            # archivo descargado (~420 MB)
-  CHV_dataset/
-    images/                  # 1 330 imágenes .jpg
-    annotations/             # 1 330 archivos .txt (YOLO)
-    data split/              # listas train.txt / val.txt / test.txt
-```
-
-### Particularidades
-
-- **Sin negativas**: no tiene anotaciones de ausencia (bare_head, no_vest). Aporta presencia de EPP al TRAIN pero no aporta a la evaluación de riesgos CR-01/CR-02.
-- **Calidad alta para DEMO**: imágenes de obra real sin augmentar, variedad de colores de casco (rol profesional visible), buena iluminación y resolución.
-- **Split oficial preservado**: CHV tiene su propio train/val/test; se respeta esa partición. El split train va a DEMO, val+test van a TRAIN.
-
----
-
-## 3. PPE-SIABAR — PPE Dataset for Workplace Safety
-
-| Campo | Valor |
-|---|---|
-| **ID** | `ppe_siabar` |
-| **Nombre completo** | PPE Dataset for Workplace Safety (SIABAR) |
-| **Fuente** | Roboflow Universe (siabar) |
-| **URL** | https://universe.roboflow.com/siabar/ppe-dataset-for-workplace-safety |
-| **Versión** | v1 |
-| **Licencia** | CC BY 4.0 |
-| **Formato raw** | YOLOv8 (exportación Roboflow) |
-| **Descarga** | `datasets/scripts/download/download_ppe_siabar.sh` |
-
-### Imágenes y splits
-
-| Split | Imágenes |
-|---|---:|
-| train | 1 120 |
-| val | 326 |
-| test | 161 |
-| **Total** | **1 607** |
-
-### Clases originales
-
-`Boots`, `Helmet`, `Person`, `Vest`
-
-No tiene clases de negación. `Boots` se descarta en canonical_v2.
-
-### Mapeo a canonical_v2
-
-| Clase canónica | Clase(s) original(es) |
-|---|---|
-| `person` | `Person` |
-| `helmet` | `Helmet` |
-| `vest` | `Vest` |
-| `bare_head` | — (ausente) |
-
-### Anotaciones en canonical_v2
-
-| Clase | Anotaciones (todos los splits) |
-|---|---:|
-| `person` | 1 442 |
-| `helmet` | 1 386 |
-| `vest` | 1 944 |
-| `bare_head` | 0 |
-
-### Rol en el pipeline (histórico — roles archivados 2026-08-15)
-
-| Rol | Splits usados |
-|---|---|
-| **TRAIN** | train + val + test (todos) |
-
-Todo el dataset aportaba a TRAIN. No formó parte de BENCH ni DEMO.
-
-### Estructura raw
-
-```text
-datasets/raw/ppe_siabar/
-  ppe-dataset-for-workplace-safety-v1-yolov8.zip   # archivo descargado (~98 MB)
-  data.yaml
-  train/
-    images/                                          # 1 120 imágenes
-    labels/
-  valid/
-    images/                                          # 326 imágenes
-    labels/
-  test/
-    images/                                          # 161 imágenes
-    labels/
-```
-
-### Particularidades
-
-- **Alta cobertura de vest**: ratio vest/persona alto (1 944 / 1 442), útil para reforzar el reconocimiento de chaleco en TRAIN.
-- **Sin bare_head**: no aporta a estrategias E1/E3 de detección de ausencia de casco.
-- **Dominio workplace**: incluye ambientes de manufactura e interior además de obra civil. Agrega diversidad de contexto al TRAIN.
-
----
-
-## 4. Construction Safety Hardhat — DESCARTADO
-
-| Campo | Valor |
-|---|---|
-| **ID** | `construction_safety_hardhat` |
-| **Nombre completo** | Construction Safety Image Classification System (Kaggle) |
-| **Fuente** | Kaggle (muhammetzualli) |
-| **URL** | https://www.kaggle.com/datasets/muhammetzualli/construction-safety-image-classification-system |
-| **Licencia** | CC0 (Public Domain) |
-| **Estado** | **DESCARTADO — URL inválida al 2026-06-18** |
-
-### Clases originales previstas
-
-`helmet`, `no-helmet`, `vest`, `harness`, `person`
-
-### Razón del descarte
-
-El dataset aparecía como candidato prioritario por tener `no-helmet` explícito (equivalente de bare_head). Sin embargo, la URL de descarga de Kaggle devolvió error 404 al intentar la descarga. El dataset no estaba disponible en la plataforma al momento de la ejecución del pipeline v2.
-
-### Impacto
-
-- **TRAIN** corre con los tres datasets restantes (5 540 imágenes total).
-- La ausencia de este dataset no compromete la evaluación BENCH (que ya tiene bare_head desde construction_site_safety).
-- Si el dataset vuelve a estar disponible, el script `legacy/scripts/download/download_construction_safety_hardhat.py` ya existe (archivado) y está listo para usarlo.
-
----
-
-## Resumen del corpus v2
-
-> ✎ Las columnas/tablas de rol de abajo son HISTÓRICAS (roles archivados 2026-08-15) y
-> "BENCH = 196" está SUPERADO por bench_v3 — nunca citarlo como benchmark vigente.
-
-| Dataset | Imágenes | Rol(es) (histórico) | bare_head | Licencia |
-|---|---:|---|:---:|---|
-| construction_site_safety v27 | 2 799 | TRAIN + BENCH | ✓ | CC BY 4.0 |
-| chv | 1 330 | TRAIN + DEMO | ✗ | Open (ver repo) |
-| ppe_siabar v1 | 1 607 | TRAIN | ✗ | CC BY 4.0 |
-| shel5k | 5 000 | — (posterior a los roles; estrato de bench_v3) | ✓ (GT nativo vía `head`) | CC BY 4.0 |
-| construction_safety_hardhat | — | — (descartado) | ✓ | CC0 |
-
-| Rol (histórico) | Imágenes | Fuente |
-|---|---:|---|
-| **TRAIN** | 5 540 | css-train + chv-val/test + ppe_siabar-all |
-| **BENCH** | 196 | css-val + css-test |
-| **DEMO** | 1 064 | chv-train |
-
----
-
-## Benchmark vigente: `bench_v3` (2026-07-23)
-
-Benchmark de imágenes oficial: **6.477 imágenes estratificadas en 3 fuentes
-independientes**, cada imagen etiquetada con su `stratum`:
-
-| Estrato | Imágenes | Nota |
-|---|---:|---|
-| `bench_obra` | 147 (62 test + 85 val) | núcleo curado del BENCH histórico, verificado visualmente |
-| `chv` | 1 330 | mejor AP de `vest` medido |
-| `shel5k` | 5 000 | Mendeley CC BY 4.0; GT nativo de `bare_head` (clase `head`) + `person_gt_shel5k.json` para atributos CR-01 |
-
-- Archivo congelado: `datasets/processed/coco/bench/curated/bench_v3.json`; el manifest
-  (`bench_v3_manifest.json`) lleva sha256 por fuente para verificación del freeze.
-- Se construye con `datasets/scripts/curate/build_bench_v3.py` (idempotente, TDD).
-- Provenance y salvedades por estrato: `datasets/registry/bench_v3.md`.
-- **Reportar métricas por estrato Y agregadas — nunca solo el agregado.**
+Cada fuente anota cosas distintas, así que se mide cada una por separado y después se juntan los resultados. Qué aporta cada
+una, cómo se agrega y qué límites tiene está en la [ficha de `bench_v3`](../registry/bench_v3.md).

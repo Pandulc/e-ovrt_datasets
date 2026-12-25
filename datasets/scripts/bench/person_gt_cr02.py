@@ -124,8 +124,10 @@ def assign_negatives_to_persons(
     total de varias, la de menor area (el marcador se dibuja sobre un torso, no sobre
     la multitud que lo rodea).
 
-    Las violaciones que no son `no_vest` (CR-01, que usa head_region y es mucho mas
-    discriminativa) pasan sin tocar.
+    Las violaciones que no son `no_vest` (CR-01) pasan sin tocar: una marca de cabeza
+    descubierta puede contar para dos personas. En bench_obra pasa con 7 de las 61, y en
+    una (`ppe_0665`) deja como "sin casco" a alguien que lo lleva. No se corrige porque la
+    referencia esta congelada; el efecto esta en registry/bench_v3.md.
 
     Returns:
         (violaciones por persona, cantidad de negativos ambiguos, indices marcados).

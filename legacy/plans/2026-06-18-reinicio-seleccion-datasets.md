@@ -1,5 +1,7 @@
 # Reinicio de selección de datasets (v2) — Plan de implementación
 
+> **Es archivo: un plan de junio de 2026.** No cuenta cómo funciona hoy; eso está en [el README](../../README.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Reconstruir el repo `e-ovrt_datasets` desde la selección: relevar y elegir datasets con criterios explícitos, y producir tres salidas (TRAIN para fine-tuning, BENCH con GT a nivel persona, DEMO curada) sobre el vocabulario v2 (`person`/`helmet`/`vest`/`bare_head`), habilitando el experimento comparativo E1/E2/E3 de detección de ausencia.

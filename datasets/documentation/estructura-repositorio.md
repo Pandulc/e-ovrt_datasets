@@ -1,323 +1,173 @@
-# Estructura del Repositorio — e-ovrt_datasets
+# Cómo está organizado el repositorio
 
-Fecha de corte: 2026-06-18
+Qué recorrido hacen los datos, qué hay en cada carpeta y qué hace cada script. La vista corta está en el
+[README](../../README.md). Todos los comandos se corren desde la raíz del repositorio.
 
-Descripción completa de la organización de directorios y archivos del repositorio, con el rol de cada componente en el pipeline de datos.
+## El recorrido de los datos
 
----
-
-## Árbol general
+### Imágenes
 
 ```text
-e-ovrt_datasets/
-├── README.md                          # Entrada principal: comandos, datasets, política
-├── legacy/                            # Artefactos v1 pre-2026-06-17 (no usar)
-│   ├── README.md
-│   ├── documentation/                 # Docs v1 archivadas
-│   ├── scripts/                       # Scripts v1 obsoletos
-│   ├── plans/                         # Plan de implementación ejecutado (histórico)
-│   └── splits/cr01_cr02/             # Manifests v1 (vocabulario no_helmet/no_vest)
-│
-└── datasets/
-    ├── documentation/                 # Documentación activa (este directorio)
-    ├── registry/                      # Metadata, licencias, contratos, reportes
-    ├── raw/                           # Imágenes y archivos descargados (gitignored)
-    ├── processed/                     # Outputs del conversor (parcialmente gitignored)
-    ├── scripts/                       # Pipeline de scripts por etapa
-    ├── splits/                        # DEPRECADO ENTERO (v2/ archivado en legacy/ el 2026-08-15)
-    └── tests/                         # Suite pytest (sin dependencias de datos raw)
+fuentes públicas
+    │   datasets/scripts/download/
+    ▼
+datasets/raw/<fuente>/                                       las imágenes y anotaciones originales
+    │   datasets/scripts/convert/convert_datasets.py
+    ▼
+datasets/processed/{coco,yolo,odvg}/canonical_v2/<fuente>/   lo mismo, con un vocabulario común
+    │   datasets/scripts/curate/
+    ▼
+datasets/processed/coco/bench/curated/bench_v3.json          el banco de imágenes
 ```
 
----
+`canonical_v2` es el vocabulario común, con cuatro clases: `person` (persona), `helmet` (casco), `vest` (chaleco) y
+`bare_head` (cabeza descubierta). La conversión se explica en la [guía de conversiones](guia_conversiones.md) y el banco en
+[su ficha](../registry/bench_v3.md).
 
-## `datasets/documentation/` — Documentación activa
+### Video
 
-| Archivo | Rol |
-|---|---|
-| `README.md` | Índice de toda la documentación activa con tabla de contenidos. |
-| `estado_avance.md` | Estado actual por fase, dataset y sprint experimental. Leer primero. |
-| `datasets_reference.md` | Referencia técnica completa de los 4 datasets v2: estructura raw, clases, mapeo, rol. |
-| `guia_conversiones.md` | Formatos generados (COCO, YOLO, ODVG), rutas de salida y comandos. |
-| `estructura-repositorio.md` | Este documento. |
-| `investigacion-roboflow-universe.md` | Investigación de candidatos en Roboflow Universe evaluados para v2. |
-| `2026-06-17-reinicio-seleccion-datasets-design.md` | Documento de diseño base v2: vocabulario, vistas, contrato de anotación, criterios. |
-| `2026-06-18-metodologia-seleccion.md` | Procedimiento operativo para armar TRAIN y BENCH. |
-| `2026-06-18-protocolo-experimental-ausencia.md` | Criterios de medición para CR-01/CR-02 en experimentos. |
+```text
+una grabación
+    │   datasets/scripts/videogt/prepare_clip.sh
+    ▼
+datasets-videos/clips/            el clip preparado
+    │   primera anotación automática (plano de medios) y corrección a mano (CVAT)
+    ▼
+datasets-videos/corrected/        la anotación corregida
+    │   datasets/scripts/videogt/derive_clip_gt.py
+    ▼
+datasets-videos/gt/               los episodios: en qué tramos alguien está sin casco o sin chaleco
+    │   datasets/scripts/bench/promote_clip.py y build_clip_bench.py
+    ▼
+datasets/processed/clip_bench/    el banco de video
+```
 
----
+Cada etapa, con su comando, está en el [README del laboratorio de video](../../datasets-videos/README.md), y el banco en
+[su ficha](../registry/clip_bench.md).
 
-## `datasets/registry/` — Fuente de verdad de metadata
+## Qué está en git y qué no
 
-Archivos de provenance, licencias y reportes que documentan el estado del corpus. No se modifican manualmente; se actualizan por scripts o auditorías.
+En git está lo que hace falta para comprobar o repetir una medición. No están las imágenes ni los videos, porque son de
+terceros o muestran personas, ni lo que un comando vuelve a generar.
 
-| Archivo | Contenido |
-|---|---|
-| `datasets_metadata.yaml` | Registro principal: versión, rol, estado, splits, clases, SHA256, notas de cada dataset. |
-| `annotation_contract_v2.yaml` | Contrato formal de anotación v2: qué se anota, criterios por clase, casos límite. |
-| `class_mapping.yaml` | Mapeo detallado clases originales → canonical_v2 por dataset. Fuente de verdad del conversor. |
-| `conversion_report.md` | Reporte de conversión: conteos por dataset/split/clase tras ejecutar `convert_datasets.py`. |
-| `bench_gt_audit.md` | Auditoría del GT persona-nivel del BENCH (Task 4.3 ya ejecutada — kit en `datasets/processed/audit_task43/`). |
-| `bench_v3.md` | **Benchmark de imágenes vigente**: bench_v3 (6.477 imgs, 3 estratos) — provenance, salvedades y freeze sha256. |
-| `clip_bench.md` | Banco de clips de video: composición, GT temporal, manifest. |
-| `curation_bench_obra.md` | Curado del núcleo `bench_obra` (147 imgs). |
-| `evaluation_ppe_dataset.md` | Evaluación del candidato `ppe-dataset` (rbyz) — rechazado S0. |
-| `plantilla-consentimiento-audiovisual.md` | Plantilla de consentimiento para el material de rodaje propio. |
-| `download_log.md` | Log de descargas: fechas, fuentes, checksums, observaciones. |
-| `license_registry.md` | Licencias por dataset, material de video y pesos de modelo. |
-| `selection_scoring.csv` | Scoring multicriteria de candidatos v2 para justificar la selección. |
+| Carpeta | En git | Fuera de git |
+|---|---|---|
+| `datasets/raw/` | las anotaciones de SHEL5K, las listas de reparto de CHV y los textos que acompañan a las dos fuentes de Roboflow | las imágenes, los videos, los archivos comprimidos y las demás anotaciones originales |
+| `datasets/processed/coco/bench/` | el banco de imágenes completo | — |
+| `datasets/processed/clip_bench/` | el banco de video completo: anotaciones, episodios y fichas | — (los videos van en `datasets/raw/clip_bench/clips/`) |
+| `datasets/processed/reports/` | los conteos de cada conversión | — |
+| `datasets/processed/{coco,yolo,odvg}/canonical_v2/` | — | todo: lo genera `convert_datasets.py` |
+| `datasets-videos/` | las fichas de los clips y las guías | los videos y los pasos intermedios de la anotación |
 
----
+## `datasets/raw/`: lo que se descarga
 
-## `datasets/raw/` — Datos descargados (gitignored)
-
-Archivos de imagen, archivos ZIP y anotaciones tal como los provee cada fuente. No se modifican.
+Se guarda tal como lo entrega cada fuente y no se modifica.
 
 ```text
 datasets/raw/
-├── construction_site_safety/
-│   ├── construction-site-safety-v27-yolov8.zip   # 150 MB
-│   ├── data.yaml
-│   ├── train/images/ + labels/                   # 2 603 imgs (YOLOv8)
-│   ├── valid/images/ + labels/                   # 114 imgs
-│   └── test/images/ + labels/                    # 82 imgs
-│
-├── chv/
-│   ├── CHV_dataset.zip                           # ~420 MB
-│   └── CHV_dataset/
-│       ├── images/                               # 1 330 imgs
-│       ├── annotations/                          # 1 330 .txt (YOLO)
-│       └── data split/                          # train.txt / val.txt / test.txt
-│
-├── ppe_siabar/
-│   ├── ppe-dataset-for-workplace-safety-v1-yolov8.zip   # ~98 MB
-│   ├── data.yaml
-│   ├── train/images/ + labels/                  # 1 120 imgs
-│   ├── valid/images/ + labels/                  # 326 imgs
-│   └── test/images/ + labels/                   # 161 imgs
-│
-├── shel5k/
-│   └── 9rcv8mm682-4/Safety Helmet Wearing Dataset/
-│       ├── Images/                               # 5 000 imgs (PNG)
-│       └── Annotations/                          # 5 000 XML (Pascal VOC) — versionados
-│
-├── MOCS/                                         # copia Roboflow (1 471 imgs, solo Worker) — piloto A1; gitignored entero
-│
-├── clip_bench/                                   # videos fuente del banco de clips (rodaje + lote de internet) — gitignored
-│
-└── coco_val2017/                                 # 5 000 imgs COCO val2017 (arnés de retención OV del tier T2) — gitignored entero
+├── construction_site_safety/{train,valid,test}/{images,labels}/
+├── ppe_siabar/{train,valid,test}/{images,labels}/
+├── chv/CHV_dataset/{images,annotations,data split}/
+├── shel5k/9rcv8mm682-4/Safety Helmet Wearing Dataset/{Images,Annotations}/
+├── clip_bench/clips/      los videos del banco, uno por clip
+├── MOCS/                  una fuente que se usó en una prueba piloto y no es parte del banco
+└── coco_val2017/          la usa el ajuste fino, que vive en el repositorio de experimentos
 ```
 
-> Nota: `construction_safety_hardhat/` ya no existe en disco (dataset descartado
-> 2026-06-17 por URL inválida; nunca se descargó).
-
----
-
-## `datasets/processed/` — Outputs del conversor
-
-Generados por `convert_datasets.py`. Las imágenes raw no se copian aquí; los formatos referencian paths relativos al raw o son self-contained en ODVG.
+## `datasets/processed/`: los bancos y las conversiones
 
 ```text
 datasets/processed/
-├── coco/
-│   ├── canonical_v2/
-│   │   ├── construction_site_safety/
-│   │   │   ├── train.json      # COCO por split
-│   │   │   ├── val.json
-│   │   │   └── test.json
-│   │   ├── chv/
-│   │   │   ├── train.json
-│   │   │   ├── val.json
-│   │   │   └── test.json
-│   │   ├── ppe_siabar/
-│   │   │   ├── train.json
-│   │   │   ├── val.json
-│   │   │   └── test.json
-│   │   └── shel5k/
-│   │       ├── train.json
-│   │       ├── val.json
-│   │       └── test.json
-│   └── bench/                                   # BENCH GT — versionado en git
-│       ├── construction_site_safety_bench.json  # COCO unificado val+test (196 imgs) (HISTÓRICO — prohibido para evaluación, ver registry/bench_v3.md)
-│       ├── person_gt.json                       # GT persona-nivel (340 personas) (HISTÓRICO — prohibido para evaluación, ver registry/bench_v3.md; vigente: curated/person_gt_bench_obra.json)
-│       └── curated/                             # bench curado VIGENTE: bench_obra val/test, person_gt_bench_obra.json, bench_v3.json
-│
-├── yolo/
-│   └── canonical_v2/                            # Mismo layout por dataset/split
-│
-└── odvg/
-    └── canonical_v2/                            # JSONL por split
+├── coco/bench/curated/
+│   ├── bench_v3.json                          el banco de imágenes
+│   ├── bench_v3_manifest.json                 cuántas imágenes aporta cada parte, y sus huellas
+│   ├── construction_site_safety_bench_obra_{val,test}.json, bench_stratum_{chv,shel5k}.json
+│   │                                          las partes, cada una por separado
+│   ├── bench_obra_manifest.json               qué imágenes se sacaron de la parte de obra, y por qué
+│   └── person_gt_{bench_obra,bench_obra_v2,shel5k}.json
+│                                              qué persona tiene casco y cuál no; en `bench_obra_v2`, también chaleco
+├── coco/bench/construction_site_safety_bench.json y person_gt.json
+│                                              el primer banco, de 196 imágenes: es historia, no se usa para medir
+├── clip_bench/                                el banco de video
+├── reports/                                   los conteos de cada conversión
+└── {coco,yolo,odvg}/canonical_v2/<fuente>/    las conversiones
 ```
 
-**Política de versionado**: solo `datasets/processed/coco/bench/` está versionado en git (BENCH GT necesario para reproducibilidad). El resto es regenerable con `convert_datasets.py`.
+## `datasets/scripts/`: qué hace cada uno
 
----
+### Conseguir y convertir las imágenes
 
-## `datasets/scripts/` — Pipeline por etapa
-
-Cada subdirectorio agrupa los scripts de una etapa del pipeline. Los scripts resuelven paths desde la raíz del repo (`Path(__file__).resolve().parents[N]`); ejecutar desde cualquier directorio.
-
-### `scripts/download/` — Descarga de fuentes
-
-| Script | Dataset |
+| Script | Qué hace |
 |---|---|
-| `download_construction_site_safety.sh` | Construction Site Safety v27 (Roboflow, requiere `ROBOFLOW_API_KEY`) |
-| `download_ppe_siabar.sh` | PPE-SIABAR v1 (Roboflow, requiere `ROBOFLOW_API_KEY`) |
-| `download_chv.sh` | CHV (Google Drive, sin API key) |
-| `download_shel5k.sh` | SHEL5K (Mendeley Data, sin API key) — volvió de `legacy/` el 2026-08-19: SHEL5K es fuente canonical_v2 y estrato de bench_v3 |
-| `README.md` | Instrucciones y requisitos por script |
+| `download/download_*.sh` | Bajan cada fuente: [cómo se usan](../scripts/download/README.md) |
+| `validate/summarize_raw_dataset.sh <fuente>` | Cuenta las imágenes y las anotaciones de una descarga |
+| `selection/quality_sample.py` | Sortea imágenes de una fuente y les dibuja sus cajas, para mirar la calidad antes de elegirla |
+| `convert/convert_datasets.py` | Lleva cada fuente al vocabulario común. Su función `configs()` dice, para cada una, dónde están los archivos y a qué clase común va cada clase: ahí se agrega una fuente nueva |
 
-(`download_construction_safety_hardhat.py` está en `legacy/scripts/download/` — dataset descartado 2026-06-17, URL de Kaggle inválida.)
+### Armar el banco de imágenes
 
-### `scripts/validate/` — Validación básica
-
-| Script | Función |
+| Script | Qué hace |
 |---|---|
-| `summarize_raw_dataset.sh` | Cuenta imágenes y labels por split; verifica paridad imagen↔label. |
+| `curate/check_primer_banco.py` | Comprueba que el primer banco, del que sale la parte de obra, se rehace igual desde su fuente |
+| `curate/build_bench_obra.py` | Arma la parte de obra: se queda con 147 de las 196 imágenes del primer banco ([por qué](../registry/curation_bench_obra.md)) |
+| `curate/build_bench_strata.py` | Arma las partes de CHV y SHEL5K. Con `--verify` solo comprueba que salen idénticas |
+| `curate/build_bench_v3.py` | Junta las partes en `bench_v3.json` y anota sus conteos y huellas |
+| `curate/leakage_check.py` | Avisa si dos carpetas de imágenes comparten algún nombre, para no evaluar con imágenes de entrenamiento |
+| `bench/build_person_gt.py`, `person_gt_cr02.py`, `build_person_gt_shel5k.py` | Arman la referencia por persona: quién lleva casco y quién lleva chaleco |
+| `bench/build_audit_kit.py` | Dibuja 24 imágenes con su referencia, para revisarlas a mano |
 
-### `scripts/convert/` — Conversión a canonical_v2
+### Evaluar con imágenes
 
-| Script | Función |
+| Script | Qué hace |
 |---|---|
-| `convert_datasets.py` | Convierte raw → COCO + YOLO + ODVG para la vista `canonical_v2`. Acepta `--datasets` y `--views` como argumentos. La función `configs()` interna es la fuente de verdad para agregar datasets. |
+| `bench/evaluate_bench.py` | Compara las detecciones de una corrida con la referencia: precisión media (AP50) por clase y cuántas personas sin casco se encontraron |
+| `curate/bench_v3_report.py` | Junta los resultados de las partes en uno solo; lo usa el repositorio de experimentos |
+| `bench/score_person_state.py`, `run_fase_d_nivel_a.py` | Miden si se acierta, persona por persona, quién está sin casco o sin chaleco |
+| `bench/fuse_ehyb.py` | Combina las dos maneras de preguntarlo: la indirecta (detectar personas y cascos, y deducir quién no tiene) y la directa (pedir «persona sin casco») |
+| `bench/geometry.py` | Las cuentas de superposición entre cajas que usan los demás |
 
-```bash
-python3 datasets/scripts/convert/convert_datasets.py \
-    --datasets construction_site_safety chv ppe_siabar shel5k \
-    --views canonical_v2
-```
+Cómo se evalúa una corrida, con el comando completo, está en el punto «Uso» de la [ficha de `bench_v3`](../registry/bench_v3.md).
 
-### `scripts/curate/` — Curado del benchmark
+### Anotar video y armar su banco
 
-| Script | Función |
+| Script | Qué hace |
 |---|---|
-| `build_bench_v3.py` | Construye `bench_v3.json` (benchmark vigente: 6.477 imgs, 3 estratos) desde las 4 fuentes curadas. Idempotente; TDD (`tests/test_bench_v3*.py`). |
-| `build_bench_obra.py` | Construye el núcleo curado `bench_obra` (147 imgs) desde el BENCH histórico auditado. |
-| `bench_v3_report.py` | Reporte de métricas sobre bench_v3, por estrato y agregado. |
-| `leakage_check.py` | Verifica que no haya imágenes del BENCH en el TRAIN (chequeo de fuga). |
-| ~~`build_role_views.py`~~ | **ARCHIVADO 2026-08-15** en `legacy/scripts/curate/`. Generaba `splits/v2/{train,bench,demo}.txt`: los tres roles estaban huérfanos y cada uno fue superado (BENCH→`bench_v3`, TRAIN→`finetuning_v1`, DEMO→catálogo del media-plane, que apunta al raw). Ver `datasets/splits/DEPRECATED.md`. |
+| `videogt/prepare_clip.sh` | Recorta el video y lo deja con una cantidad fija de cuadros por segundo |
+| `videogt/cvat_labels.json`, `cvat_xml.py` | Las etiquetas para CVAT y el lector de sus archivos |
+| `videogt/split_cvat_project.py` | Separa por clip una exportación de CVAT que trae el proyecto entero |
+| `videogt/apply_adjudications.py`, `apply_identity_corrections.py`, `apply_attribute_corrections.py` | Aplican las decisiones firmadas en la ficha del clip: cómo se resuelve un tramo dudoso, quién es cada persona y qué lleva puesto |
+| `videogt/derive_clip_gt.py` | Calcula los episodios a partir de la anotación corregida |
+| `videogt/compare_annotations.py` | Compara dos anotaciones del mismo clip |
+| `videogt/revision/` | La página local con la que se hizo la [revisión de octubre de 2026](../registry/revision_dirigida_2026-10/README.md) |
+| `bench/validate_clip_gt.py` | Comprueba que los episodios estén bien formados y coincidan con la lista de clips |
+| `bench/promote_clip.py` | Copia un clip terminado del laboratorio al banco |
+| `bench/build_clip_bench.py` | Rehace el resumen y las huellas del banco |
+| `bench/score_clip_person_state.py` | Mide, cuadro a cuadro, si se acierta quién está sin casco o sin chaleco |
+| `bench/merge_dual_run.py` | Junta las detecciones de dos corridas sobre un mismo clip, la indirecta y la directa |
+| `bench/aggregate_clip_campaign.py` | Junta las evaluaciones de todos los clips en un solo resultado |
 
-### `scripts/selection/` — Herramienta de muestreo de calidad
+## Lo demás
 
-| Script | Función |
+| Carpeta | Qué tiene |
 |---|---|
-| `quality_sample.py` | Muestrea imágenes de candidatos para evaluación visual de calidad durante la selección. |
+| `datasets/registry/` | Las fichas de los bancos, las licencias, el contrato de anotación, las descargas y las huellas de las imágenes |
+| `datasets/tests/` | Las pruebas: [cómo se corren](../tests/README.md) |
+| `datasets/documentation/` | Las guías y el [índice de toda la documentación](README.md) |
+| `datasets/splits/`, `docs/`, `legacy/` | Archivo: no describen cómo funciona hoy. Una prueba, `test_balance.py`, todavía lee un script de `legacy/`: no hay que borrarlo |
 
-### `scripts/bench/` — Construcción y evaluación del BENCH
+## Con los otros repositorios
 
-| Script | Función |
-|---|---|
-| `geometry.py` | Helpers de geometría: IoU, head_region, center_in_bbox para asignación de annotations. |
-| `build_person_gt.py` | Construye `person_gt.json` (HISTÓRICO — prohibido para evaluación, ver registry/bench_v3.md; vigente: curated/person_gt_bench_obra.json) con atributos `has_helmet`/`has_vest` por persona en el BENCH. |
-| `evaluate_bench.py` | Evalúa un `detections.jsonl` de e-ovrt_media-plane contra el GT del BENCH: AP@50 por clase y recall CR-01. |
-
-```bash
-# Evaluar una corrida del media-plane (par CURADO — el único válido)
-python3 datasets/scripts/bench/evaluate_bench.py \
-    --detections ../e-ovrt_media-plane/runs/<run_id>/detections.jsonl \
-    --bench-coco datasets/processed/coco/bench/curated/construction_site_safety_bench_obra_val.json \
-    --person-gt datasets/processed/coco/bench/curated/person_gt_bench_obra.json
-# (el split test se evalúa igual con construction_site_safety_bench_obra_test.json)
-```
-
-> **Nota:** el par histórico `construction_site_safety_bench.json` + `person_gt.json`
-> está **prohibido para evaluación** (bench contaminado de dominio, 196 imgs /
-> 111 violadoras — ver `registry/bench_v3.md`); evaluar siempre con los COCO
-> curados de `curated/` + `person_gt_bench_obra.json`.
-
-### `scripts/videogt/` — GT de video (video-gt-lab, spec 43)
-
-| Script | Función |
-|---|---|
-| `prepare_clip.sh` | Etapa 0: normaliza un video fuente a CFR sin audio (ffmpeg) y emite `<clip_id>.info.json`; todo lo que entra a CVAT pasa por acá. |
-| `split_cvat_project.py` | Divide un export CVAT a nivel PROYECTO en un XML por task (etapa 2b; sin él, el GT sale negativo en silencio). |
-| `cvat_xml.py` | Parser del formato "CVAT for video 1.1": tracks con visibilidad y atributos mutables por frame. |
-| `cvat_labels.json` | Definición de labels para los proyectos CVAT del banco. |
-| `derive_clip_gt.py` | Derivación determinística de `clip_gt.v2` (episodios CR-01/CR-02) desde el XML de CVAT corregido. |
-| `apply_adjudications.py` | Aplica adjudicaciones humanas de huecos `unknown` sobre el XML corregido (F-GT1). |
-| `apply_attribute_corrections.py` | Aplica correcciones de atributos explícitos declaradas en `clip.yaml`. |
-| `compare_annotations.py` | Compara dos `clip_gt.v2` del mismo clip (doble anotación): kappa de Cohen por ventana + deltas de episodios. |
-
-(`gen_ficha.py` fue archivado en `legacy/scripts/videogt/` el 2026-08-19 — sin referencias en ningún pipeline ni doc.)
-
----
-
-## ~~`datasets/splits/v2/`~~ — ARCHIVADO 2026-08-15 en `legacy/splits/v2/`
-
-> Los tamaños de abajo se conservan **como referencia histórica**. **Nunca citar "el BENCH
-> de 196 imágenes" como benchmark de un resultado** — todo resultado reportable usa
-> `bench_v3` (6.477 imgs). Constancia y tabla de supersesión: `datasets/splits/DEPRECATED.md`.
-
-| Archivo | Contenido |
-|---|---|
-| `train.txt` | Paths absolutos a imágenes de TRAIN (5 540 imgs). |
-| `bench.txt` | Paths a imágenes de BENCH (196 imgs). |
-| `demo.txt` | Paths a imágenes de DEMO (1 064 imgs). |
-| `manifest.json` | Conteos por rol y por clase; metadatos de generación. |
-
-Los manifests son la fuente de verdad para la asignación de imágenes a cada rol. Los configs de dataset en `e-ovrt_media-plane/configs/datasets/` referencian estas mismas imágenes vía paths relativos.
-
----
-
-## `datasets/tests/` — Suite de tests
-
-Tests unitarios y de integración. No dependen de datos raw; usan fixtures sintéticos en `conftest.py`.
-
-| Archivo | Qué verifica |
-|---|---|
-| `test_geometry.py` | Helpers de geometría (IoU, head_region, center_in_bbox). |
-| `test_person_gt.py` | Construcción correcta de atributos has_helmet/has_vest. |
-| `test_contract.py` | Cumplimiento del contrato de anotación v2 por dataset. |
-| `test_leakage.py` | Ausencia de fuga TRAIN↔BENCH. |
-| `test_balance.py` | Conteos mínimos de clases por rol. |
-| `test_bare_head_guard.py` | Que bare_head no se derive por resta (solo desde etiquetas explícitas). |
-| `test_quality_sample.py` | Herramienta de muestreo. |
-| `test_label_path.py` | Correcta resolución de paths label↔imagen. |
-
-```bash
-python3 -m pytest datasets/tests/ -q
-```
-
----
-
-## Flujo de datos completo
-
-```
-Fuentes externas (Roboflow, GitHub, Kaggle)
-    │
-    ▼  scripts/download/
-datasets/raw/<dataset_id>/         # imágenes + anotaciones raw (gitignored)
-    │
-    ▼  scripts/validate/summarize_raw_dataset.sh
-[verificación de integridad: paridad imgs↔labels]
-    │
-    ▼  scripts/convert/convert_datasets.py --views canonical_v2
-datasets/processed/{coco,yolo,odvg}/canonical_v2/<dataset_id>/   # gitignored
-    │
-    ▼  [ARCHIVADO 2026-08-15 -> legacy/] scripts/curate/build_role_views.py
-datasets/splits/v2/{train,bench,demo}.txt + manifest.json        # -> legacy/splits/v2/
-    │
-    ├──▶ e-ovrt_media-plane/configs/datasets/*.yaml               # TRAIN / DEMO
-    │
-    ▼  scripts/bench/build_person_gt.py
-datasets/processed/coco/bench/person_gt.json                     # versionado (HISTÓRICO — prohibido para evaluación, ver registry/bench_v3.md; vigente: curated/person_gt_bench_obra.json)
-    │
-    ▼  e-ovrt_media-plane (corrida experimental)
-runs/<run_id>/detections.jsonl
-    │
-    ▼  scripts/bench/evaluate_bench.py
-[AP@50 por clase, recall CR-01, diagnóstico por modelo]
-```
-
----
-
-## Relación con e-ovrt_media-plane
-
-Los dos repositorios deben estar como directorios hermanos:
+Los repositorios se buscan entre sí por su nombre, un nivel más arriba. Tienen que estar uno al lado del otro:
 
 ```text
-proyectos/
-├── e-ovrt_datasets/      # este repo
-└── e-ovrt_media-plane/   # pipeline de inferencia
+<una carpeta>/
+├── e-ovrt_datasets/
+├── e-ovrt_media-plane/
+└── e-ovrt_experimental-setup/
 ```
 
-Los configs de dataset en `e-ovrt_media-plane/configs/datasets/` usan paths relativos del tipo `../e-ovrt_datasets/datasets/raw/...`, resueltos desde el CWD al momento de ejecutar `eovrt-media run`. `ImageFolderSource` es no recursivo: los configs apuntan a un directorio hoja (e.g. `datasets/raw/chv/CHV_dataset/images/train`), no al raíz del dataset.
+- El [plano de medios](https://github.com/simonll4/e-ovrt_media-plane) lee las imágenes desde
+  `../e-ovrt_datasets/datasets/raw/…`. Lee solo la carpeta que se le indica, sin entrar en sus subcarpetas: hay que darle la
+  que tiene las imágenes adentro. En Docker ve este repositorio en `/e-ovrt_datasets`.
+- El [repositorio de experimentos](https://github.com/simonll4/e-ovrt_experimental-setup) evalúa con los scripts y las
+  referencias de acá. Su consola web muestra los clips y los episodios del banco, y lee las fichas de `datasets-videos/`.

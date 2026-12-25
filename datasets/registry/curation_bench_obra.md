@@ -1,4 +1,7 @@
-# Curación `bench_obra` — sub-splits limpios del BENCH v2 (2026-07-23)
+# Curación `bench_obra` — sub-splits depurados del BENCH v2 (2026-07-23)
+
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica. No
+> hacen falta para entender esta página.
 
 **El original NO se modifica.** `processed/coco/bench/construction_site_safety_bench.json`
 queda intacto como instrumento histórico (comparabilidad con Sprint 2). La curación es un
@@ -37,17 +40,47 @@ Reglas (codificadas en el script, testeadas en `datasets/tests/test_bench_obra.p
 | bare_head | 110 | **61** | −49 (−45%) |
 
 Nota: casi la mitad del GT de `bare_head` era contaminación (selfies) o sub-pixel — la
-debilidad de la clase debe leerse contra el n limpio (61), no contra 110.
+debilidad de la clase debe leerse contra el n depurado (61), no contra 110.
+
+## Qué quedó adentro
+
+✎ 2026-12-25. La exclusión se hizo por el nombre del archivo, después de mirar una muestra, y no alcanzó a todas. En diciembre de
+2026 miramos las 147 una por una: **en 18 no se ve una obra, ni trabajo, ni maquinaria**. En otras 2 hay solo conos en
+la calle.
+
+Once de las 18 tienen gente: peatones, una jornada médica, una terminal, retratos, una plaza, una pista de carreras, un
+joven en un cuarto. Las otras siete no: librerías, un pasillo de hospital, un edificio, unos colibríes.
+
+| | En las 147 | En las 18 que no son de obra |
+|---|---|---|
+| Personas | 262 | 37 |
+| Personas sin casco | 60 | 26 |
+| Personas sin chaleco | 142 | 29 |
+
+**El banco no se modifica**: está congelado y con él se midió todo. Lo que hicimos fue volver a calcular los resultados sin
+esas fotos, con las mismas detecciones:
+
+- **El orden de los modelos es el mismo.** El mAP50 en obra pasa de 0,503 a 0,514 con Grounding DINO tiny, de 0,464 a 0,469
+  con base y de 0,405 a 0,417 con YOLOE-26x.
+- **Deducir la falta sigue dando mejor que pedirla con una frase.** Con Grounding DINO tiny
+  ([PER-01](https://github.com/simonll4/e-ovrt_experimental-setup/tree/main/results/gen2/PER-01)), la F1 de «sin casco» pasa de 0,408 contra 0,189 a 0,333 contra 0,150, y la de
+  «sin chaleco», de 0,479 contra 0,418 a 0,492 contra 0,426. Con base
+  ([PER-02](https://github.com/simonll4/e-ovrt_experimental-setup/tree/main/results/gen2/PER-02)) pasa lo mismo: 0,324 contra 0,143 y 0,557 contra 0,355.
+
+Lo que sí cambia es cuánto pesan estas fotos en la cabeza descubierta: 26 de los 60 casos no son de obra. En la mitad con que
+se informa el estado por persona quedan 17, en lugar de 28.
 
 ## Uso
 
-Los números de tesis (Q1) se reportan sobre `bench_obra` con la contaminación del original
-declarada; el BENCH completo queda para comparabilidad histórica y como apéndice
-(`docs/operacion/64 §Decisiones`). Evaluación del media-plane contra el sub-split:
+Los resultados finales se informan sobre [`bench_v3`](bench_v3.md), por fuente y en conjunto; estas 147 fotos son una
+de sus tres fuentes. El banco original de 196 imágenes queda solo como historia. Para evaluar una corrida del plano de
+medios contra una de las dos partes:
 
 ```bash
 python -m eovrt_media.tools.evaluate --run runs/<run_id> \
-  --bench-coco ../e-ovrt_datasets/datasets/processed/coco/bench/curated/construction_site_safety_bench_obra_test.json
+  --bench-coco ../e-ovrt_datasets/datasets/processed/coco/bench/curated/construction_site_safety_bench_obra_test.json \
+  --person-gt ../e-ovrt_datasets/datasets/processed/coco/bench/curated/person_gt_bench_obra.json
 ```
 
-(usar el archivo del split que corresponda al run: `_test` o `_val`).
+Usar el archivo del split que corresponda al run (`_test` o `_val`) y pasar siempre las dos opciones: sin `--person-gt`, el
+evaluador toma la referencia por persona del primer banco, que no se usa para medir.

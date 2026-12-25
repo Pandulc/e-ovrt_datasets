@@ -1,48 +1,76 @@
-# Documentación — E-OVRT-VDP Datasets
+# Documentación
 
-Fecha de corte: 2026-06-18
+Un *banco* es el material con que se mide la plataforma: imágenes o videos, más la referencia de lo que hay en cada uno. Lo
+primero que conviene leer son las fichas de los dos bancos:
 
-Índice de la documentación activa del repositorio de datasets. Todo lo anterior al reinicio v2 (2026-06-17) está en [`legacy/documentation/`](../../legacy/documentation/).
-
----
-
-## Estado y avance
-
-| Archivo | Contenido |
+| Si querés… | Andá a |
 |---|---|
-| [`estado_avance.md`](estado_avance.md) | Estado actual por fase, por dataset y por sprint experimental. **Leer primero.** |
-| [`guia_conversiones.md`](guia_conversiones.md) | Formatos generados (COCO, YOLO, ODVG), rutas de salida, comandos de conversión y criterios de uso. |
-| [`estructura-repositorio.md`](estructura-repositorio.md) | Árbol completo del repositorio, rol de cada directorio y flujo de datos de extremo a extremo. |
+| conocer el banco de imágenes | [`bench_v3.md`](../registry/bench_v3.md) |
+| conocer el banco de video | [`clip_bench.md`](../registry/clip_bench.md) |
 
-## Diseño y metodología
+Los demás documentos están abajo, en tres listas: los que describen cómo funciona hoy, los que explican una decisión y los
+que quedaron como archivo.
 
-| Archivo | Contenido |
+## Cómo funciona hoy
+
+**En general**
+
+| Documento | Qué dice |
 |---|---|
-| [`2026-06-17-reinicio-seleccion-datasets-design.md`](2026-06-17-reinicio-seleccion-datasets-design.md) | Especificación del vocabulario v2 (`person/helmet/vest/bare_head`) y criterios de selección y contrato de anotación. Vista activa: `canonical_v2`; las vistas por rol (`train_v2`, `bench_v2`, `demo_v2`) fueron archivadas el 2026-08-15 (ver `datasets/splits/DEPRECATED.md`). **Documento de diseño base.** |
-| [`2026-06-18-metodologia-seleccion.md`](2026-06-18-metodologia-seleccion.md) | Procedimiento operativo para armar TRAIN y BENCH según el diseño v2. |
-| [`2026-06-18-protocolo-experimental-ausencia.md`](2026-06-18-protocolo-experimental-ausencia.md) | Criterios de medición para CR-01/CR-02 en experimentos: métricas, umbrales, matriz experimental. |
+| [`estructura-repositorio.md`](estructura-repositorio.md) | Qué hay en cada carpeta, qué hace cada script y qué recorrido hacen los datos, de la descarga al banco |
+| [`license_registry.md`](../registry/license_registry.md) | Con qué licencia se usan las imágenes, los videos y los pesos de los modelos |
+| [`tests/README.md`](../tests/README.md) | Cómo se corren las pruebas |
 
-## Referencia de datasets
+**Imágenes**
 
-| Archivo | Contenido |
+| Documento | Qué dice |
 |---|---|
-| [`datasets_reference.md`](datasets_reference.md) | Referencia técnica v2: estructura raw, splits, clases originales, mapeo canonical_v2 y particularidades de cada dataset seleccionado. |
-| [`investigacion-roboflow-universe.md`](investigacion-roboflow-universe.md) | Investigación de candidatos en Roboflow Universe evaluados para v2: scoring, clases disponibles, licencias. |
+| [`bench_v3.md`](../registry/bench_v3.md) | El banco: qué aporta cada fuente, qué límites tiene y cómo se comprueba que no cambió |
+| [`datasets_reference.md`](datasets_reference.md) | Cada fuente: versión, licencia, clases originales y a qué clase común va cada una |
+| [`scripts/download/README.md`](../scripts/download/README.md) | Cómo se baja cada fuente y cómo se comprueba la descarga |
+| [`scripts/validate/README.md`](../scripts/validate/README.md) | Cómo se revisa una descarga antes de convertirla |
+| [`guia_conversiones.md`](guia_conversiones.md) | Cómo se convierte cada fuente al vocabulario común, en qué formatos y dónde queda |
+| [`conversion_report.md`](../registry/conversion_report.md) | Cuántas imágenes y cajas dio cada conversión |
+| [`download_log.md`](../registry/download_log.md) | Qué se descargó, cuándo y con qué huella |
+| [`annotation_contract_v2.yaml`](../registry/annotation_contract_v2.yaml) | Qué se anota en cada clase y qué fuentes la anotan completa |
+| [`class_mapping.yaml`](../registry/class_mapping.yaml) | A qué clase común va cada clase original |
+| [`datasets_metadata.yaml`](../registry/datasets_metadata.yaml) | Los datos de cada fuente: origen, versión, licencia y huella del archivo descargado |
 
-## Registros técnicos (en `datasets/registry/`)
+**Video**
 
-| Archivo | Contenido |
+| Documento | Qué dice |
 |---|---|
-| [`registry/datasets_metadata.yaml`](../registry/datasets_metadata.yaml) | Metadata de cada dataset: versión, rol, estado, mapeo de clases. |
-| [`registry/annotation_contract_v2.yaml`](../registry/annotation_contract_v2.yaml) | Contrato formal de anotación v2 (qué anotar, qué no, criterios por clase). |
-| [`registry/class_mapping.yaml`](../registry/class_mapping.yaml) | Mapeo detallado de clases originales → canonical_v2 por dataset. |
-| [`registry/conversion_report.md`](../registry/conversion_report.md) | Reporte de conversión: conteos por dataset/split/clase en canonical_v2. |
-| [`registry/bench_gt_audit.md`](../registry/bench_gt_audit.md) | Auditoría del GT persona-nivel del BENCH (Task 4.3 ya ejecutada — kit en `datasets/processed/audit_task43/`). ✎ 2026-08-28: **corrección — sólo se generó el kit** (`build_audit_kit.py`, 24 PNG); la revisión humana **no se ejecutó**: §4–§6 del documento siguen vacíos. Estado: kit generado, checklist pendiente (`docs/operacion/130`, R-14). |
-| [`registry/bench_v3.md`](../registry/bench_v3.md) | **Benchmark de imágenes vigente**: bench_v3 (6.477 imgs, 3 estratos) — provenance, salvedades por estrato, freeze sha256. |
-| [`registry/clip_bench.md`](../registry/clip_bench.md) | Banco de clips de video (clip bench): composición, GT temporal, manifest. |
-| [`registry/curation_bench_obra.md`](../registry/curation_bench_obra.md) | Curado del núcleo `bench_obra` (147 imgs): criterios y decisiones. |
-| [`registry/evaluation_ppe_dataset.md`](../registry/evaluation_ppe_dataset.md) | Evaluación del candidato `ppe-dataset` (rbyz) — rechazado S0 con causa. |
-| [`registry/plantilla-consentimiento-audiovisual.md`](../registry/plantilla-consentimiento-audiovisual.md) | Plantilla de consentimiento audiovisual para el material de rodaje propio. |
-| [`registry/download_log.md`](../registry/download_log.md) | Log de descargas: fechas, fuentes, checksums. |
-| [`registry/license_registry.md`](../registry/license_registry.md) | Registro de licencias por dataset, material de video y pesos de modelo. |
-| [`registry/selection_scoring.csv`](../registry/selection_scoring.csv) | Scoring de selección de candidatos v2. |
+| [`clip_bench.md`](../registry/clip_bench.md) | El banco: qué clips tiene, cuántos episodios y desde cuándo, qué límites tiene y cómo se rearma |
+| [`datasets-videos/README.md`](../../datasets-videos/README.md) | El laboratorio de anotación: las etapas, de la grabación al banco |
+| [`datasets-videos/GUIA-CVAT.md`](../../datasets-videos/GUIA-CVAT.md) | Paso a paso para corregir un clip en CVAT, la herramienta de anotación |
+| [`etiquetado-cvat.md`](../../datasets-videos/docs/etiquetado-cvat.md) | Con qué criterio se anota: qué se marca, qué no y cómo se resuelve un caso dudoso |
+
+## Decisiones
+
+| Documento | Qué decide |
+|---|---|
+| [`2026-06-17-reinicio-seleccion-datasets-design.md`](2026-06-17-reinicio-seleccion-datasets-design.md) | Por qué se volvieron a elegir las fuentes y por qué el vocabulario tiene cuatro clases (junio de 2026; la composición final del banco cambió en julio) |
+| [`2026-06-18-metodologia-seleccion.md`](2026-06-18-metodologia-seleccion.md) | Con qué criterios se eligió cada fuente (junio de 2026; la composición final del banco cambió en julio) |
+| [`selection_scoring.csv`](../registry/selection_scoring.csv) | El puntaje de cada candidata |
+| [`investigacion-roboflow-universe.md`](investigacion-roboflow-universe.md) | Las candidatas de Roboflow Universe que se compararon |
+| [`evaluation_ppe_dataset.md`](../registry/evaluation_ppe_dataset.md) | Por qué se rechazó una candidata, `ppe-dataset` |
+| [`curation_bench_obra.md`](../registry/curation_bench_obra.md) | Por qué la parte de obra de `bench_v3` se quedó con 147 de las 196 imágenes del primer banco |
+| [`DEPRECATED.md`](../splits/DEPRECATED.md) | Por qué ya no se usa el reparto de imágenes en entrenamiento, evaluación y demostración |
+| [`revision_dirigida_2026-10/`](../registry/revision_dirigida_2026-10/README.md) | Qué se corrigió en la referencia de video al revisar ocho clips, en octubre de 2026 |
+
+## Archivo
+
+Cuentan cómo se llegó hasta acá. No describen cómo funciona hoy.
+
+| Documento | Qué fue |
+|---|---|
+| [`estado_avance.md`](estado_avance.md) | El estado del trabajo en junio de 2026 |
+| [`2026-06-18-protocolo-experimental-ausencia.md`](2026-06-18-protocolo-experimental-ausencia.md) | El plan de junio de 2026 para medir la falta de casco y de chaleco sobre el primer banco |
+| [`bench_gt_audit.md`](../registry/bench_gt_audit.md) | El plan de una revisión manual de la referencia del primer banco, que quedó sin hacer |
+| [`plantilla-consentimiento-audiovisual.md`](../registry/plantilla-consentimiento-audiovisual.md) | Un modelo de consentimiento para grabar personas |
+| [`ficha-eventos-rodaje.md`](../../datasets-videos/docs/ficha-eventos-rodaje.md) | Los tiempos que se marcaron al recortar los clips del rodaje, en julio de 2026 |
+| [`sesion-cvat-cb_b01_p7.md`](../../datasets-videos/docs/sesion-cvat-cb_b01_p7.md) | Las notas para anotar un clip de prueba que después se retiró |
+| [`cb_b01_p7`](../processed/clip_bench/_retired/cb_b01_p7/MOTIVO.md) y [`piloto_2026-07-18`](../processed/clip_bench/_retired/piloto_2026-07-18/MOTIVO.md) | Por qué se retiraron esos clips del banco de video |
+| [`docs/finetuning/`](../../docs/finetuning/2026-08-12-estado-y-plan-finetuning-yoloe-gdino.md) | Un plan de agosto de 2026 para el ajuste fino de los detectores; ese trabajo está cerrado |
+| [`docs/_archive/`](../../docs/_archive/superpowers/specs/2026-07-11-video-gt-lab-design.md) | El diseño inicial del laboratorio de video, de julio de 2026 |
+| [`legacy/`](../../legacy/README.md) | La primera versión de los datos y los scripts que dejaron de usarse |

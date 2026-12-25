@@ -1,5 +1,8 @@
 # Ficha de eventos — rodaje 2026-07-25 (Bloque A)
 
+> **Es archivo: los tiempos que se marcaron al recortar los clips del rodaje.** La referencia con que se evalúa es otra, y está
+> descripta en [`clip_bench.md`](../../datasets/registry/clip_bench.md).
+
 **Generada:** 2026-07-27, desde los artefactos del recorte.
 
 > ⚠️ **Procedencia de las marcas, leer antes de usar.** Los tiempos de este

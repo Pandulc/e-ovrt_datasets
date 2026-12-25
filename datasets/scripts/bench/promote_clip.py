@@ -6,12 +6,12 @@ copiar 8-15 archivos a mano entre `datasets-videos/` y
 `datasets/{raw,processed}/clip_bench/` — inconsistencia garantizada (sha256
 desalineado, filas de manifest duplicadas, estado inventado). Este script
 hace la copia, verifica el sha256 ANTES de copiar nada, deriva el `state` de
-qué artefactos existen de verdad (nunca lo inventa) y hace upsert idempotente
+qué artefactos existen de verdad (salvo que se fuerce con `--state`) y hace upsert idempotente
 de la fila en `manifest.yaml`.
 
 Uso:
     python3 datasets/scripts/bench/promote_clip.py --clip-id cb_b01_p7 \\
-        [--lab-dir datasets-videos] [--state preannotated|corrected|gt_ready]
+        [--lab-dir datasets-videos] [--state preannotated|corrected|gt_preliminary|gt_ready]
 
 Layout de origen (laboratorio, `--lab-dir`, default `datasets-videos/`):
     <lab>/clips/<clip_id>.mp4

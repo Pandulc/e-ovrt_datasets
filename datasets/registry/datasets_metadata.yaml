@@ -385,6 +385,8 @@
 - id: chv
   name: CHV - Color Helmet and Vest
   priority: alta
+  # role_v2 es el reparto previsto en junio de 2026. CHV no se usó para entrenar: el ajuste fino lo excluyó
+  # porque es una de las tres fuentes del banco de imágenes (bench_v3.md).
   role_v2:
   - TRAIN
   - DEMO

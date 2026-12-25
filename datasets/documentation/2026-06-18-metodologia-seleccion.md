@@ -1,5 +1,10 @@
 # Metodología de selección de datasets — E-OVRT-VDP
 
+> **Es la selección de junio de 2026; en julio cambió.** SHEL5K volvió a evaluarse y entró al banco de imágenes, porque
+> anota a la persona y a la cabeza descubierta y tiene licencia CC BY 4.0. CHV entró al banco solo para evaluar, sin
+> redistribuir sus imágenes. `construction_safety_hardhat` no se usó: ya no estaba disponible. La composición vigente está
+> en [bench_v3](../registry/bench_v3.md) y las licencias, en [license_registry](../registry/license_registry.md).
+
 **Fecha:** 2026-06-18
 **Tarea:** 1.3 — Calidad de anotación + scoring + decisión de rol
 **Autor:** proceso automatizado con supervisión humana

@@ -13,9 +13,9 @@ clip_id). Los episodios `level: subject` llevan además `subject_key` =
 `subject_label`: una clave LOCAL a este clip, derivada de los tracks de
 CVAT (`persona_A`, `persona_B`, …). Esa clave NO mapea a las claves
 `{pattern}:{source}:{track}` que usa el motor de alertas en vivo — el
-matching automático por sujeto individual no es posible con este GT. Los
-clips P7 con `level: subject` sirven para comparación cualitativa G0/G1;
-para métricas (recall/precision) esos episodios se derivan a nivel scene.
+matching automático por sujeto individual no es posible con este GT.
+Ningún clip del banco usa `level: subject`: los 47 son `scene`, y la lectura
+por sujeto se evalúa contra esos mismos episodios.
 """
 from __future__ import annotations
 
@@ -43,9 +43,11 @@ DEFAULT_PATTERN_SET_MS = {"CR-01": 4000, "CR-02": 7000}
 # episodio sea evaluable sin censura temporal el clip debe extenderse hasta el
 # borde superior de `t_alert-system` de su patrón MÁS resolve MÁS una cola. Esto
 # NO es la persistencia (confirm_after_ms del pattern set) — es el techo de la
-# métrica de latencia por severidad. Si el clip queda por debajo, t_alert-system
-# y recall de ese episodio no son concluyentes (los declara `metric_censored` el
-# evaluador). El aviso va en provenance, NO bloquea la derivación.
+# métrica de latencia por severidad. Si el clip queda por debajo de ese largo sale
+# un aviso en provenance, que NO bloquea la derivación. El evaluador es menos
+# exigente: censura un episodio (`censored_episodes`, con el aviso
+# `metric_censored`) solo si quedó sin alerta y el clip termina antes de inicio +
+# t_alert (10 s en CR-01, 20 s en CR-02), sin sumar cierre ni cola.
 DIMENSIONING_MS = {
     "CR-01": {"t_alert_upper_ms": 10000, "resolve_ms": 2000},   # PR-01 alto
     "CR-02": {"t_alert_upper_ms": 20000, "resolve_ms": 3000},   # PR-02 medio
@@ -141,7 +143,7 @@ def classify_intervals(intervals: list[dict], pattern_set_ms: dict) -> tuple[lis
 
     Los sub-umbral propagan ``track_id``/``subject_label`` cuando el intervalo
     de entrada los trae (C1): un sub-umbral de escena sigue identificando a QUÉ
-    track pertenece (a ese track no lo hubiese alertado el motor 1:1), y un
+    track pertenece (esa persona no sostuvo sola el tiempo mínimo), y un
     sub-umbral de nivel subject conserva el ``subject_label`` del sujeto.
     """
     episodes, sub_events = [], []
@@ -175,8 +177,9 @@ def dimensioning_warnings(gt: dict) -> list[str]:
     negativo (sin episodios) no tiene métrica temporal que censurar, así que no
     genera avisos. Para cada episodio se exige que la duración del clip alcance
     el borde superior de `t_alert-system` de su condición + resolve + cola; si
-    no, ese episodio queda censurado para t_alert-system/recall (el evaluador lo
-    marca `metric_censored`). Además, el onset del primer episodio no debe caer
+    no, se avisa: puede no alcanzar para observar el cierre. El evaluador censura
+    el episodio solo si quedó sin alerta y el clip no llega a inicio + t_alert.
+    Además, el onset del primer episodio no debe caer
     antes de `MIN_ONSET_MS` (sin pre-roll el TTFD colapsa a 0 como artefacto de
     recorte, como en `video16_clip10`).
     """
@@ -254,9 +257,8 @@ def assemble_clip_gt(clip_meta: dict, clip_info: dict,
     clave LOCAL a este clip derivada de los tracks de CVAT (`persona_A`,
     `persona_B`, …) que NO mapea a las claves `{pattern}:{source}:{track}`
     del motor de alertas en vivo — el matching automático por sujeto
-    individual no es posible con este GT. Los clips P7 con level subject son
-    para comparación cualitativa G0/G1; para métricas se derivan a nivel
-    scene.
+    individual no es posible con este GT. Ningún clip del banco usa
+    `level: subject`.
     """
     level = clip_meta.get("level", "scene")
     duration_ms = clip_info["duration_ms"]
@@ -432,11 +434,12 @@ def derive(xml_path, clip_yaml_path, info_json_path, pattern_set_ms: dict,
         episodes, sub_events = classify_intervals(intervals, pattern_set_ms)
     else:
         # C1: umbralar POR TRACK primero, fusionar los sobrevivientes después.
-        # Fusionar antes de aplicar la persistencia mínima fabrica episodios
-        # de escena que ningún sujeto individual sostuvo — el motor de
-        # alertas del control-plane es 1:1 por sujeto y no alertaría ninguno
-        # de los tracks sub-umbral, así que ese episodio fantasma se contaría
-        # como "missed" y subestimaría el recall de CR-01/CR-02.
+        # Un episodio de la referencia es una falta que UNA persona sostuvo el
+        # tiempo mínimo. La lectura por escena del motor (`cr01_cr02_v2`) lleva
+        # un solo reloj por cámara, así que varias personas con faltas cortas
+        # encadenadas podrían confirmar una alerta sin que haya episodio. En los
+        # 47 clips del banco no pasa: unir primero a todas las personas da los
+        # mismos 35 episodios.
         per_track_episodes, sub_events = classify_intervals(raw, pattern_set_ms)
         episodes = merge_scene_intervals(per_track_episodes)
 

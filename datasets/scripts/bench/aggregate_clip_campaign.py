@@ -243,6 +243,10 @@ def aggregate_campaign(evals_dir, gt_dir, campaign: dict | None = None) -> dict:
             "Las re_alerts no cuentan como FP (ADR-011).",
             "Reportar SIEMPRE by_scenario junto al agregado (L5, registry/clip_bench.md).",
             "recall_micro = por episodio; recall_macro = media por clip. Declarar cual se usa.",
+            # Precision (2026-12-25): la nota que sigue queda como salio en los metrics.json
+            # firmados, pero solo es exacta para t_alert. El ttfd promedia los clips con alguna
+            # deteccion de la falta, y el sdr, todos los clips con episodios (0 si no hubo
+            # deteccion). El n de cada media lo dice: en ALR-04 son 6, 25 y 30 de 30 clips.
             "Toda media publica su n (*_n): sale solo de los clips que tienen ese valor. "
             "t_alert/ttfd/sdr promedian SOLO los clips que alertaron — comparar dos "
             "campanas con tasas de deteccion distintas sin mirar el n es la trampa de "

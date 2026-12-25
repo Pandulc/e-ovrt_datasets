@@ -1,5 +1,13 @@
 # Estado y plan de continuidad del fine-tuning YOLOE/GDINO
 
+> **Es archivo: un plan de agosto de 2026.** Cuenta cómo estaba todo antes de entrenar. El ajuste fino ya se hizo y esa rama
+> está cerrada: qué se entrenó, qué dio y por qué no se adoptó está en
+> [`finetuning/`](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/finetuning/README.md), en el repositorio de
+> experimentos.
+>
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica. No
+> hacen falta para entender esta página.
+
 - **Fecha del relevamiento:** 2026-08-12.
 - **Alcance:** estado de datos, modelos, scripts, evaluacion, entorno y cluster necesarios
   para ajustar un modelo de la familia YOLOE y uno de la familia Grounding DINO.
@@ -41,13 +49,13 @@ pesos base, pero no existe aun un pipeline ejecutable e integrado.
 
 Cuando dos documentos parezcan discrepar debe usarse este orden de precedencia:
 
-1. [ADR-017](../../../docs/decisiones/adr-017-fine-tuning-jornada-experimental.md):
+1. ADR-017 (cuaderno interno):
    E-04 es una jornada experimental comprometida; no se encuadra como descarte por tiempo.
-2. [Documento 100](../../../docs/operacion/100-t1-dimensionamiento-medido.md):
+2. Documento 100 (cuaderno interno):
    contiene el smoke real, la enmienda anti-leakage y la checklist tecnica vigente para T1.
-3. [Plan E-04](../../../docs/contingencia/20-investigacion-finetuning-condicionada-e04.md):
+3. Plan E-04 (cuaderno interno):
    define la escalera T1-T2-T3 y sus go/no-go.
-4. [Seleccion S1/S2](../../../docs/operacion/64-resultados-s1-s2-seleccion-modelos.md):
+4. Seleccion S1/S2 (cuaderno interno):
    registra el comportamiento medido de las variantes, incluido el descarte de MM-GDINO.
 5. [Registro de `bench_v3`](../../datasets/registry/bench_v3.md) y
    [registro de licencias](../../datasets/registry/license_registry.md):
@@ -111,8 +119,7 @@ la label reemplazando `/images/` por `/labels/`; para CSS y PPE esa ruta puede r
 labels originales de Roboflow con otro vocabulario. Entrenar directamente contra esas
 listas puede usar clases equivocadas sin fallar.
 
-El script
-[`100-t1-preparar-datos.py`](../../../docs/operacion/datos/100-t1-preparar-datos.py)
+El script `100-t1-preparar-datos.py` (cuaderno interno)
 resuelve la trampa creando un arbol `images/` + `labels/` que enlaza imagenes raw con labels
 canonicas. Tambien controla ids de clase, stems unicos y conteos exactos.
 
@@ -161,8 +168,7 @@ segmentacion.
 
 ### 5.2 Lo que ya fue ejercido
 
-El script
-[`100-t1-entrenar-lp.py`](../../../docs/operacion/datos/100-t1-entrenar-lp.py)
+El script `100-t1-entrenar-lp.py` (cuaderno interno)
 se uso en un smoke de:
 
 - 1 epoca.
@@ -216,7 +222,7 @@ completa. No debe subir un arbol de symlinks que apunte de vuelta a esta maquina
 
 El trainer de probing precomputa embeddings para las cuatro clases, fusiona el head y
 entrena sus proyecciones finales. En cambio, el
-[`YOLOEUltralyticsAdapter`](../../../e-ovrt_media-plane/src/eovrt_media/models/yoloe_adapter.py)
+[`YOLOEUltralyticsAdapter`](https://github.com/simonll4/e-ovrt_media-plane/blob/main/src/eovrt_media/models/yoloe_adapter.py)
 del media-plane llama `set_classes()` cuando cambia el plan de prompts.
 
 Por eso falta comprobar explicitamente:
@@ -252,7 +258,7 @@ T1 queda listo solo cuando se cumpla todo esto:
 
 Los checkpoints `grounding-dino-tiny` y `grounding-dino-base` estan disponibles localmente
 en layout Hugging Face. El media-plane los consume mediante
-[`GroundingDinoHFAdapter`](../../../e-ovrt_media-plane/src/eovrt_media/models/grounding_dino_adapter.py),
+[`GroundingDinoHFAdapter`](https://github.com/simonll4/e-ovrt_media-plane/blob/main/src/eovrt_media/models/grounding_dino_adapter.py),
 que usa `AutoProcessor` y `AutoModelForZeroShotObjectDetection.from_pretrained()`.
 
 Ese camino es hoy **serving, no training**. No existe en los repos:

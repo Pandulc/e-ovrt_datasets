@@ -1,5 +1,7 @@
 # Plantilla de consentimiento audiovisual — rodaje del banco de clips
 
+> El «spec 43» que se cita es un documento interno del equipo, que no se publica. No hace falta para entender esta página.
+
 > ✅ **NO es un pendiente (2026-08-05).** El equipo resolvió el punto por declaración: **las
 > personas que aparecen en los 34 clips del rodaje son los propios integrantes del
 > proyecto**, actuando según guion, sin terceros en cuadro — son a la vez los sujetos y los

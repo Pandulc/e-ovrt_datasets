@@ -5,7 +5,9 @@ Ejecuta el protocolo pre-registrado (`nucleo/04` §7 Fase 1):
   2. Calibra umbrales SOLO en la mitad A (grid para E-IND, barrido para cada variante
      E-DIR).
   3. Reporta SOLO sobre la mitad B, con IC bootstrap y los conteos de la clase positiva.
-  4. Evalua el gate del §8 y mide la complementariedad de errores (insumo E-HYB).
+  4. Evalua el gate del §8 con la variante E-DIR de mejor F1 en la mitad B (eso favorece a
+     E-DIR; la que entra a la fusion E-HYB, en cambio, se elige por la mitad A) y mide la
+     complementariedad de errores (insumo E-HYB).
 
 Uso:
   python3 datasets/scripts/bench/run_fase_d_nivel_a.py \

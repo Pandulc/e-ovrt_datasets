@@ -1,5 +1,10 @@
 # Diseño — Reinicio de selección de datasets (v2)
 
+> **Es la selección de junio de 2026; en julio cambió.** SHEL5K volvió a evaluarse y entró al banco de imágenes, porque
+> anota a la persona y a la cabeza descubierta y tiene licencia CC BY 4.0. CHV entró al banco solo para evaluar, sin
+> redistribuir sus imágenes. `construction_safety_hardhat` no se usó: ya no estaba disponible. La composición vigente está
+> en [bench_v3](../registry/bench_v3.md) y las licencias, en [license_registry](../registry/license_registry.md).
+
 Fecha: 2026-06-17 (rev. 2026-06-18: cubiertas brechas metodológicas G1–G9)
 Proyecto: **E-OVRT-VDP** — repo `e-ovrt_datasets`
 Estado: diseño aprobado (brainstorming), pendiente de plan de implementación.

@@ -1,5 +1,8 @@
 # Video-GT-Lab Implementation Plan
 
+> **Es archivo: un plan de julio de 2026.** No cuenta cómo funciona hoy; eso está en [el README](../../../../README.md).
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Implementar el laboratorio de GT de video del spec

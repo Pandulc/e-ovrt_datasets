@@ -5,6 +5,7 @@
 # mapeo frame<->ms del pipeline). TODO lo que entra a CVAT pasa por acá.
 #
 # Uso: prepare_clip.sh <input> <clip_id> [--ss T] [--to T] [--fps N] [--scale WxH]
+# --to se cuenta desde --ss: es la duración del recorte, no el instante final.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"

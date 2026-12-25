@@ -1,5 +1,7 @@
 # Plan de obtención y preparación de datasets — E-OVRT-VDP
 
+> **Es archivo: el primer plan de datos, de junio de 2026.** No cuenta cómo funciona hoy; eso está en [el README](../../README.md).
+
 > Documento operativo para comenzar la etapa de implementación asociada a obtención, verificación, normalización y partición de datasets.
 
 ## 1. Objetivo de esta etapa

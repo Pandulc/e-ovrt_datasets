@@ -1,14 +1,17 @@
-# Guía operativa — corrección en CVAT (etapa 2 del video-gt-lab)
+# Guía operativa — corrección en CVAT (etapa 2 del laboratorio de video)
 
-Guía paso a paso para importar la pre-anotación en CVAT, corregirla y
-re-exportarla, en la PC que tenga CVAT. Es la **etapa 2** del pipeline
-(`docs/_archive/superpowers/specs/2026-07-11-video-gt-lab-design.md`); las etapas 0, 1, 3 y
-4 corren en la máquina con GPU. El protocolo de corrección resume el §5 del spec.
+Guía paso a paso para importar en CVAT, una herramienta de anotación de video, la
+primera anotación automática (la *pre-anotación*), corregirla y volver a exportarla.
+Es la **etapa 2** de las que describe el [README del laboratorio](README.md); las
+etapas 0, 1, 3 y 4 corren en la máquina con GPU. El criterio para decidir cada caso
+está en [`docs/etiquetado-cvat.md`](docs/etiquetado-cvat.md).
 
-> **Contrato que esta etapa valida por primera vez:** el XML que genera
-> `preannotate_video` nunca pasó por un CVAT real. El paso 6 (roundtrip) es la
-> prueba de que CVAT lo importa y lo re-exporta sin romper el formato. Hacelo
-> ANTES de invertir tiempo corrigiendo.
+En los comandos, `<clip_id>` es el nombre del clip (por ejemplo, `a_p1_c04`). GT
+(*ground truth*) es la referencia: lo que queda anotado y contra lo que se mide.
+
+> **Antes de corregir el primer clip**, hacé el paso 6 (ida y vuelta): comprueba que tu
+> versión de CVAT importa la pre-anotación y la vuelve a exportar sin cambiarla. Los
+> clips del banco ya hicieron este recorrido.
 
 ---
 
@@ -97,8 +100,6 @@ Copiá desde la máquina con GPU estos dos archivos (por clip):
   falla, ver paso 7).
 - `datasets-videos/preann/<clip_id>.xml` — la pre-anotación.
 
-Para el clip de prueba: `lab_recorte1.mp4` + `lab_recorte1.xml`.
-
 También necesitás el JSON de labels (está en el repo, no cambia entre clips):
 `datasets/scripts/videogt/cvat_labels.json`.
 
@@ -140,7 +141,7 @@ elegí **Raw** y pegá el contenido de `cvat_labels.json`:
 
 Dentro del proyecto: **+ → Create a new task**.
 
-- **Name:** el `clip_id` (p. ej. `lab_recorte1`).
+- **Name:** el `clip_id` (p. ej. `a_p1_c04`).
 - **Select files:** subí `<clip_id>.mp4` (el de `clips/`, CFR).
 - Dejá el resto por default. **No** actives "Use zip/image chunks" ni recorte:
   el clip ya viene preparado.
@@ -159,16 +160,16 @@ En la task (o en el job): menú **Actions → Upload annotations**.
 - Confirmá. Deberías ver los tracks de persona con sus cajas y, en el panel de
   objetos, los atributos `has_helmet`/`has_vest` por track.
 
-Si CVAT rechaza el archivo o no aparece ningún track, **pará acá** y avisá: es el
-contrato writer→CVAT que estamos validando por primera vez (ver paso 6).
+Si CVAT rechaza el archivo o no aparece ningún track, **pará acá**: tu versión de CVAT
+no está leyendo bien el formato, y corregir sobre eso es trabajo perdido (ver paso 6).
 
 ---
 
 ## 4. Protocolo de corrección
 
-> El clip de prueba `lab_recorte1` es obra real con ~10 operarios y salió con **41
-> tracks** (mucha fragmentación por la maquinaria que cruza). En un clip así el
-> grueso del trabajo es **unir tracks fragmentados**, no ajustar cajas.
+> Un clip de obra real con unos diez operarios puede llegar con **más de 40 tracks**
+> (mucha fragmentación por la maquinaria que cruza). En un clip así el grueso del
+> trabajo es **unir tracks fragmentados**, no ajustar cajas.
 
 Orden recomendado (una pasada por cada cosa, no todo a la vez):
 
@@ -205,40 +206,43 @@ Menú **Actions → Export task dataset** (o **Export annotations**).
 - CVAT te da un **.zip**. Descomprimilo: adentro hay un `annotations.xml`.
 - Renombralo/guardalo como `<clip_id>.xml` y llevalo de vuelta a la máquina con
   GPU, a `datasets-videos/corrected/<clip_id>.xml`.
+- Exportá la **task**, no el proyecto. Si exportás el proyecto entero, separalo antes con
+  `datasets/scripts/videogt/split_cvat_project.py`: ahí los cuadros se numeran de corrido
+  y, sin separarlo, todos los clips salen sin infracciones y sin ningún error.
 
 ---
 
-## 6. Verificar el roundtrip (SOLO la primera vez, en el clip de prueba)
+## 6. Verificar la ida y vuelta (roundtrip): solo la primera vez, con un clip
 
 Este paso prueba que CVAT no rompe el formato. En la máquina con GPU:
 
 1. Importá el XML de pre-anotación en CVAT (paso 3) y **exportalo sin editar nada**
-   (paso 5) → guardalo como `datasets-videos/corrected/lab_recorte1.roundtrip.xml`.
+   (paso 5) → guardalo como `datasets-videos/corrected/<clip_id>.roundtrip.xml`.
 2. Derivá desde el XML original y desde el exportado, y compará:
 
 ```bash
 cd e-ovrt_datasets
 # desde la pre-anotación original
 python3 datasets/scripts/videogt/derive_clip_gt.py \
-    --xml datasets-videos/preann/lab_recorte1.xml \
-    --clip-yaml datasets-videos/lab_recorte1.clip.yaml \
-    --info datasets-videos/clips/lab_recorte1.info.json \
+    --xml datasets-videos/preann/<clip_id>.xml \
+    --clip-yaml datasets-videos/<clip_id>.clip.yaml \
+    --info datasets-videos/clips/<clip_id>.info.json \
     --out /tmp/gt_from_preann.json
 # desde el export de CVAT sin editar
 python3 datasets/scripts/videogt/derive_clip_gt.py \
-    --xml datasets-videos/corrected/lab_recorte1.roundtrip.xml \
-    --clip-yaml datasets-videos/lab_recorte1.clip.yaml \
-    --info datasets-videos/clips/lab_recorte1.info.json \
+    --xml datasets-videos/corrected/<clip_id>.roundtrip.xml \
+    --clip-yaml datasets-videos/<clip_id>.clip.yaml \
+    --info datasets-videos/clips/<clip_id>.info.json \
     --out /tmp/gt_from_cvat.json
 # deben ser equivalentes en episodios/sub-umbral (puede diferir 'provenance.xml_sha256')
 diff <(jq 'del(.provenance)' /tmp/gt_from_preann.json) \
      <(jq 'del(.provenance)' /tmp/gt_from_cvat.json) && echo "ROUNDTRIP OK"
 ```
 
-Si `ROUNDTRIP OK`, el contrato writer→CVAT→parser está validado y ya podés confiar
-en la herramienta. Si el `diff` muestra diferencias, guardá ambos JSON y el
-`.roundtrip.xml` y avisá — significa que CVAT reinterpreta algo del formato y hay
-que ajustar el writer o el parser.
+Si dice `ROUNDTRIP OK`, tu CVAT lee y escribe bien el formato y podés empezar a corregir.
+Si el `diff` muestra diferencias, guardá los dos JSON y el `.roundtrip.xml`: CVAT está
+cambiando algo del formato y hay que ajustar el script que escribe el XML
+(`preannotate_video`) o el que lo lee (`cvat_xml.py`).
 
 ---
 
@@ -249,18 +253,18 @@ Con el XML **corregido** (el de verdad, no el roundtrip):
 ```bash
 cd e-ovrt_datasets
 python3 datasets/scripts/videogt/derive_clip_gt.py \
-    --xml datasets-videos/corrected/lab_recorte1.xml \
-    --clip-yaml datasets-videos/lab_recorte1.clip.yaml \
-    --info datasets-videos/clips/lab_recorte1.info.json \
-    --out datasets-videos/gt/lab_recorte1.json
-    # para el banco real: agregá --pattern-set "CR-01=<ms>,CR-02=<ms>" según la corrida
+    --xml datasets-videos/corrected/<clip_id>.xml \
+    --clip-yaml datasets-videos/<clip_id>.clip.yaml \
+    --info datasets-videos/clips/<clip_id>.info.json \
+    --out datasets-videos/gt/<clip_id>.json
+    # si la corrida usa otros tiempos: --pattern-set "CR-01=<ms>,CR-02=<ms>"
 ```
 
 El `<clip_id>.clip.yaml` debe traer `clip_id`, `block`, `scenario` y `level`
 (`scene` o `subject`, exacto — un typo hace fallar la derivación con error
 claro, no cae en silencio a scene). Campos opcionales: `source_id` (default =
 `clip_id`; es la identidad que el evaluador matchea contra las alertas),
-`recording`, `annotation`. Ejemplo completo: `lab_recorte1.clip.yaml`.
+`recording`, `annotation`. Un ejemplo: [`a_p1_c04.clip.yaml`](a_p1_c04.clip.yaml).
 
 El script imprime un **timeline legible** (episodios + sub-umbral por sujeto).
 **Revisalo contra el video** — es la última verificación humana (la "regla de oro":
@@ -283,9 +287,9 @@ Debe decir `✓ validate_clip_gt: 0 error(es)`. Errores comunes y qué significa
 ## 8. Doble anotación (para ≥20% de los clips del banco)
 
 > **No se ejecutó sobre el banco.** En su lugar se hizo una revisión dirigida de los clips
-> con discrepancias (registro `datasets/registry/clip_bench.md` §L2 y
-> `datasets/registry/revision_dirigida_2026-10/`). El procedimiento queda descripto por si
-> se quiere hacer.
+> con discrepancias ([ficha del banco](../datasets/registry/clip_bench.md), punto L2, y
+> [su constancia](../datasets/registry/revision_dirigida_2026-10/README.md)). El
+> procedimiento queda descripto por si se quiere hacer.
 
 Un segundo anotador corrige **la misma pre-anotación** de forma independiente,
 exporta su XML, y se deriva por separado. Después:
@@ -296,8 +300,8 @@ python3 datasets/scripts/videogt/compare_annotations.py \
     --b datasets-videos/gt/<clip_id>.anotador2.json
 ```
 
-Emite el **kappa de Cohen** por condición + |Δstart|/|Δend| medianos, que van al
-reporte de calidad del GT (spec 43 §4.2).
+Emite el **kappa de Cohen** por condición (cuánto coinciden los dos anotadores) y la
+diferencia mediana entre los inicios y entre los finales de cada episodio.
 
 ---
 

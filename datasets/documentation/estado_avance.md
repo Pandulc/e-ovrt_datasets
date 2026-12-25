@@ -1,5 +1,10 @@
 # Estado de avance
 
+> **Es archivo: el estado del trabajo al 18 de junio de 2026.** No cuenta cómo funciona hoy; eso está en [la documentación](README.md).
+
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica. No
+> hacen falta para entender esta página.
+
 > ✎ **2026-08-19: corte histórico 2026-06-18**; ver `registry/bench_v3.md` y
 > `datasets/splits/DEPRECATED.md` para el estado vigente (benchmark oficial =
 > `bench_v3`, 6.477 imgs / 3 estratos; vistas por rol TRAIN/BENCH/DEMO archivadas

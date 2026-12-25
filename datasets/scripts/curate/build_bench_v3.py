@@ -10,7 +10,9 @@ cada uno su generador commiteado (✎ 2026-08-19: los estratos chv/shel5k no lo
 tenían y se agregó `build_bench_strata.py`, que los reproduce byte a byte):
 
     datasets/raw/construction_site_safety/...
-      └─ convert_datasets.py                     (vista `bench` del dataset Roboflow)
+      └─ convert_datasets.py --views canonical_v2 (val + test se unieron en el primer banco, de 196;
+         │                                        el programa que lo hizo ya no está, y cómo rehacerlo
+         │                                        está en registry/bench_v3.md)
            └─ processed/coco/bench/construction_site_safety_bench.json
                 └─ build_bench_obra.py           (curación doc 63: quita fuera-de-dominio)
                      └─ curated/construction_site_safety_bench_obra_{test,val}.json  (147)

@@ -1,4 +1,4 @@
-"""Curación bench_obra: sub-splits limpios del BENCH v2, SIN tocar el original.
+"""Curación bench_obra: sub-splits depurados por nombre de archivo del BENCH v2, SIN tocar el original.
 
 Auditoría S0 (docs/operacion/63 del repo docs, 2026-07-23): el BENCH v2 del
 dataset Roboflow `construction_site_safety` mezcla ~20-25% de imágenes fuera del
@@ -13,6 +13,9 @@ emite, de forma reproducible:
 El COCO original queda INTACTO: la curación es un artefacto derivado aparte, y
 el manifiesto declara exactamente qué se excluyó y por qué (imagen por imagen,
 conteos por clase antes/después). Registro humano: registry/curation_bench_obra.md.
+La lista de prefijos salió de mirar una muestra y no alcanza a todas: en 18 de las
+147 que quedan tampoco se ve una obra (misma ficha, «Qué quedó adentro»). La lista no
+se cambia: el banco está congelado.
 
 Uso:
     python3 datasets/scripts/curate/build_bench_obra.py

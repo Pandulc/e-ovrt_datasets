@@ -1,106 +1,154 @@
-# e-ovrt_datasets — E-OVRT-VDP Dataset Pipeline
+# e-ovrt_datasets
 
-Repositorio de adquisición, validación y conversión de datasets para la plataforma experimental **E-OVRT-VDP** (Experimental Open-Vocabulary Real-Time Video Detection Platform). Proyecto Integrador de Ingeniería en Informática — IUA Córdoba.
+**Los datos con los que se mide la plataforma: un banco de imágenes y un banco de video, anotados, y los scripts que los
+arman.**
 
-El pipeline produce los datasets de entrenamiento y evaluación que consume `e-ovrt_media-plane`. Ambos repositorios deben estar como sibling directories para que los paths relativos de los configs de dataset funcionen correctamente.
+> Es una parte de **[E-OVRT-VDP](https://github.com/simonll4/e-ovrt-vdp)**, una plataforma experimental que mira video de
+> obra y avisa cuando una persona está sin casco o sin chaleco de alta visibilidad.
+>
+> [Qué es el proyecto](https://github.com/simonll4/e-ovrt-vdp) ·
+> [Resultados finales](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/results/README.md) ·
+> [Levantar la plataforma completa](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/infra/platform/README.md) ·
+> [El informe](https://github.com/simonll4/e-ovrt-vdp/blob/main/informe/README.md)
 
----
+Recibe conjuntos públicos de imágenes y videos propios y de obra real, los lleva a un mismo vocabulario y arma los dos
+bancos de evaluación: `bench_v3`, de imágenes, y `clip_bench`, de video. Entrega la *referencia*: qué hay en cada imagen, y
+en qué tramo de cada video una persona está sin casco (CR-01) o sin chaleco (CR-02). No detecta ni calcula resultados: de
+eso se ocupan los otros repositorios.
 
-## Vocabulario canónico v2
+## Dónde encaja
 
-Las clases activas son: `person`, `helmet`, `vest`, `bare_head`.
+| Repositorio | Qué hace | Puerto |
+|---|---|---|
+| [e-ovrt-vdp](https://github.com/simonll4/e-ovrt-vdp) | La portada: qué es el proyecto, cómo funciona y qué resultados dio | — |
+| [e-ovrt_media-plane](https://github.com/simonll4/e-ovrt_media-plane) | Plano de medios: recibe video o imágenes y detecta personas, cascos y chalecos | `:8080` |
+| [e-ovrt_control-plane](https://github.com/Pandulc/e-ovrt_control-plane) | Plano de control: aplica las reglas y confirma la alerta cuando la falta se sostiene | `:8081` |
+| [e-ovrt_alert-distribution](https://github.com/simonll4/e-ovrt_alert-distribution) | Distribución: entrega cada alerta confirmada por MQTT | `:8082` |
+| [e-ovrt_experimental-setup](https://github.com/simonll4/e-ovrt_experimental-setup) | Experimentos, resultados, consola web y despliegue de la plataforma completa | `:8090` |
+| **[e-ovrt_datasets](https://github.com/Pandulc/e-ovrt_datasets)** | **Datos: bancos de evaluación, anotaciones de referencia y los scripts que los arman** ← este repositorio | — |
 
-> Los artefactos v1 (vocabulario `no_helmet`/`no_vest`: SH17, Construction-PPE, etc.) están en `legacy/`. No usar. SHEL5K **volvió al pipeline** en 2026-07: hoy es fuente canonical_v2 y estrato de bench_v3.
+## Probarlo
 
-## Datasets v2
-
-| Dataset | Estado |
-|---|---|
-| construction_site_safety v27 | Descargado y convertido |
-| chv | Descargado y convertido |
-| ppe_siabar v1 | Descargado y convertido |
-| shel5k (5.000 imgs, Mendeley CC BY 4.0) | Descargado y convertido — estrato de bench_v3 + fuente canonical_v2 |
-| construction_safety_hardhat | Descartado (URL inválida) |
-
-> **Histórico:** las vistas por rol TRAIN/BENCH/DEMO (TRAIN=5540, BENCH=196, DEMO=1064) fueron archivadas el 2026-08-15 — estaban huérfanas y cada rol fue superado (BENCH por bench_v3, TRAIN por finetuning_v1, DEMO por el catálogo del media-plane). Ver `datasets/splits/DEPRECATED.md`. **Nunca citar "el BENCH de 196 imágenes" como benchmark vigente.**
-
-## Benchmark de imágenes vigente: `bench_v3`
-
-El benchmark oficial es **`bench_v3` (2026-07-23): 6.477 imágenes estratificadas en 3 fuentes independientes** — `bench_obra` (147, núcleo curado), `chv` (1.330) y `shel5k` (5.000, GT nativo de `bare_head`). Vive congelado en `datasets/processed/coco/bench/curated/bench_v3.json`, con manifest sha-pinned (`bench_v3_manifest.json`). Se regenera con `python3 datasets/scripts/curate/build_bench_v3.py` (idempotente). Provenance y salvedades por estrato: `datasets/registry/bench_v3.md`. **Las métricas se reportan por estrato Y agregadas — nunca solo el agregado.**
-
-## Requisitos
-
-```bash
-pip install -r requirements.txt   # Pillow + PyYAML (scripts standalone, sin paquete)
-```
-
-Además, por sistema: `ffmpeg` (para `datasets/scripts/videogt/prepare_clip.sh`), `unzip` y `curl` (para los scripts de descarga — `download_chv.sh` requiere `unzip` para extraer). Los download de Roboflow requieren la variable `ROBOFLOW_API_KEY`.
-
-## Comandos principales
+Con Python 3.11 o posterior, en Linux o WSL. No hay que descargar imágenes ni videos: alcanza con lo que está en git. Si tu equipo
+tiene una versión anterior, [`uv`](https://docs.astral.sh/uv/) consigue la que hace falta: en lugar de `python3 -m venv .venv`,
+`uv venv --python 3.11 --seed .venv`.
 
 ```bash
-# Descargar datasets v2 (requiere ROBOFLOW_API_KEY para css y ppe_siabar)
-ROBOFLOW_API_KEY=<key> datasets/scripts/download/download_construction_site_safety.sh
-datasets/scripts/download/download_chv.sh
-ROBOFLOW_API_KEY=<key> datasets/scripts/download/download_ppe_siabar.sh
-datasets/scripts/download/download_shel5k.sh
+git clone https://github.com/Pandulc/e-ovrt_datasets.git && cd e-ovrt_datasets
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt pytest
 
-# Validar descarga
-datasets/scripts/validate/summarize_raw_dataset.sh
+# 1. Comprobar que las anotaciones y los episodios del banco de video son los mismos con los que se midió
+(cd datasets/processed/clip_bench && sha256sum -c --quiet clip_bench.sha256) && echo "sin cambios"
 
-# Convertir a canonical_v2 (COCO + YOLO + ODVG)
-python3 datasets/scripts/convert/convert_datasets.py \
-    --datasets construction_site_safety chv ppe_siabar shel5k \
-    --views canonical_v2
+# 2. Volver a calcular los episodios de un clip a partir de su anotación
+python3 datasets/scripts/videogt/derive_clip_gt.py \
+    --xml datasets/processed/clip_bench/annotations/a_p1_c04.xml \
+    --clip-yaml datasets/processed/clip_bench/meta/a_p1_c04.clip.yaml \
+    --info datasets/processed/clip_bench/meta/a_p1_c04.info.json \
+    --out /tmp/a_p1_c04.json
+diff /tmp/a_p1_c04.json datasets/processed/clip_bench/gt/a_p1_c04.json && echo "igual al del banco"
 
-# (ARCHIVADO 2026-08-15) Los manifests de rol TRAIN/BENCH/DEMO y su generador
-# se movieron a legacy/ — estaban huérfanos y cada rol fue superado.
-# Ver datasets/splits/DEPRECATED.md
-
-# Construir GT persona-nivel del BENCH
-python3 datasets/scripts/bench/build_person_gt.py
-
-# Evaluar un run del media-plane contra bench_v3 — preferir la CLI del media-plane
-# (restringe el GT a las imágenes del run por default):
-cd ../e-ovrt_media-plane && .venv/bin/python -m eovrt_media.tools.evaluate \
-    --run runs/<run_id> \
-    --bench-coco ../e-ovrt_datasets/datasets/processed/coco/bench/curated/bench_v3.json
-# (construction_site_safety_bench.json es el BENCH HISTÓRICO de 196 imgs — no usar
-#  como benchmark vigente; ver datasets/registry/bench_v3.md)
-```
-
-## Estructura
-
-```text
-datasets/
-  documentation/     # Documentación activa (leer datasets/documentation/README.md)
-  registry/          # Metadata, licencias, contrato de anotación, reportes
-  raw/               # Imágenes/ZIPs locales — gitignored
-  processed/         # COCO, YOLO, ODVG generados — gitignored excepto BENCH GT
-  scripts/
-    download/        # Scripts de descarga v2
-    validate/        # Validación básica de datasets raw
-    convert/         # convert_datasets.py → canonical_v2
-    curate/          # build_bench_v3.py, build_bench_obra.py, leakage_check.py
-    selection/       # quality_sample.py
-    bench/           # geometry.py, build_person_gt.py, evaluate_bench.py
-  splits/          # DEPRECADO ENTERO (ver DEPRECATED.md); v2/ archivado en legacy/
-  tests/             # pytest — sin dependencias de datos raw
-
-legacy/              # Artefactos v1 pre-2026-06-17 (ver legacy/README.md)
-```
-
-## Tests
-
-```bash
+# 3. Correr las pruebas
 python3 -m pytest datasets/tests/ -q
 ```
 
-Los tests no dependen de datos raw; usan fixtures sintéticos.
+El paso 2 muestra un *episodio*: una persona sin casco desde el segundo 3 hasta el 27 del clip. El paso 3 termina sin
+fallas. Las pruebas que necesitan las anotaciones originales de una fuente se saltean, y pytest las cuenta como `skipped`.
 
-## Política de versionado
+**Lo que pide algo más:** bajar las imágenes (`curl`, `unzip` y una clave gratuita de Roboflow), preparar un video nuevo
+(`ffmpeg`), hacer su primera anotación automática (una GPU y el
+[plano de medios](https://github.com/simonll4/e-ovrt_media-plane)) y corregirla a mano (CVAT, una herramienta de anotación
+de video).
 
-No versionar imágenes, videos ni archives. Versionar: scripts, documentación, registry, anotaciones procesadas necesarias para reproducibilidad (BENCH COCO, person_gt.json).
+## Qué hay en cada carpeta
+
+| Carpeta | Qué tiene | Estado |
+|---|---|---|
+| `datasets/` | Lo principal: las imágenes, los dos bancos armados, los scripts y la documentación | vigente |
+| `datasets-videos/` | El laboratorio donde se anota cada video: una ficha por clip y las guías para anotar. El clip aprobado pasa al banco, dentro de `datasets/` | vigente |
+| `docs/` | Un plan de agosto de 2026 para el ajuste fino de los detectores y el diseño inicial del laboratorio de video | archivo |
+| `legacy/` | La primera versión de los datos, con otro vocabulario de clases | archivo |
+
+Y dentro de `datasets/`:
+
+| Carpeta | Qué tiene | Estado |
+|---|---|---|
+| `datasets/registry/` | Las fichas de los dos bancos, las licencias, el registro de descargas y las huellas de cada imagen | vigente |
+| `datasets/processed/` | Los bancos armados, en git, y los conjuntos convertidos, que se generan al correr | vigente |
+| `datasets/raw/` | Las imágenes de cada fuente y los videos de los clips; en git, solo las anotaciones y los textos que vienen con algunas fuentes | se genera al correr |
+| `datasets/scripts/` | Descargar, validar, convertir, armar los bancos, anotar video y evaluar | vigente |
+| `datasets/tests/` | Las pruebas | vigente |
+| `datasets/documentation/` | El índice de la documentación y las guías | vigente |
+| `datasets/splits/` | La constancia de un reparto de imágenes que ya no se usa | archivo |
+
+## Cómo funciona
+
+**Los dos bancos.** Responden preguntas distintas y están congelados: cada uno tiene un archivo de huellas (sha256) para
+comprobar que es el mismo con el que se midió.
+
+| Banco | Qué pregunta responde | Qué tiene | Ficha |
+|---|---|---|---|
+| `bench_v3`, imágenes | ¿Qué ve el detector en una foto? | 6.477 imágenes de tres fuentes, con cajas de persona, casco, chaleco y cabeza descubierta (`person`, `helmet`, `vest`, `bare_head`); no todas las fuentes anotan las cuatro | [`bench_v3.md`](datasets/registry/bench_v3.md) |
+| `clip_bench`, video | ¿La plataforma avisa cuando corresponde? | 47 clips, 34 de un rodaje propio con guion y 13 de obra real, con 35 episodios de falta de casco o de chaleco | [`clip_bench.md`](datasets/registry/clip_bench.md) |
+
+**Quién hizo la referencia de los videos.** Un modelo propuso las cajas y una persona corrigió cada clip en CVAT, un programa de
+anotación. Los clips se repartieron entre los integrantes del equipo y no hubo una segunda anotación independiente: está dicho
+en [las limitaciones](datasets/registry/clip_bench.md#l2--sin-doble-anotación-al-azar-revisión-dirigida-en-su-lugar-sin-kappa) y
+[cómo se anotó](https://github.com/simonll4/e-ovrt-vdp/blob/main/evidencia/material-de-video.md).
+
+Las métricas de imágenes se dan por fuente y en conjunto, nunca solo en conjunto. El archivo
+`construction_site_safety_bench.json`, de 196 imágenes, es el primer banco: se conserva como historia y no se usa para medir.
+
+**Qué no está en git, y por qué.** Ni las imágenes ni los videos. Sí están sus anotaciones y la huella de cada archivo, para
+comprobar que el que se consigue es el mismo.
+
+| Qué falta | Por qué | Cómo se consigue |
+|---|---|---|
+| Las imágenes de Construction Site Safety y SHEL5K | Su licencia, CC BY 4.0, deja copiarlas con atribución; se prefiere bajarlas de su origen | Con los scripts de [`datasets/scripts/download/`](datasets/scripts/download/README.md) |
+| Las de CHV y MOCS | **No se redistribuyen**: CHV no tiene una licencia formal, y la de MOCS es la que declara quien subió la copia, sin verificar en el original | Con los mismos scripts |
+| Los 34 clips propios | Son archivos grandes en los que se ven personas | En la carpeta de evidencia, con acceso autorizado: [material de video](https://github.com/simonll4/e-ovrt-vdp/blob/main/evidencia/material-de-video.md) |
+| Los 13 clips de obra real | Son de un canal de YouTube, con su licencia estándar: se citan y no se redistribuyen | En su fuente, enlazada en la misma página |
+
+### Cómo se rearma `bench_v3`
+
+Para medir alcanza con el paso 1. El 2 comprueba que cada parte sale idéntica de su fuente. De dónde sale cada una está en
+[la ficha](datasets/registry/bench_v3.md#cómo-se-arma).
+
+```bash
+# 1. Bajar las tres fuentes y comprobar cada imagen
+datasets/scripts/download/download_chv.sh
+datasets/scripts/download/download_shel5k.sh
+ROBOFLOW_API_KEY=<clave> datasets/scripts/download/download_construction_site_safety.sh
+sha256sum -c --quiet datasets/registry/bench_v3_imagenes.sha256
+
+# 2. Convertir al vocabulario común y volver a armarlo
+python3 datasets/scripts/convert/convert_datasets.py \
+    --datasets construction_site_safety chv shel5k --views canonical_v2
+python3 datasets/scripts/curate/check_primer_banco.py      # «igual»: de ese banco sale la parte de obra
+python3 datasets/scripts/curate/build_bench_obra.py
+python3 datasets/scripts/curate/build_bench_strata.py --verify
+python3 datasets/scripts/curate/build_bench_v3.py
+git status --short datasets/processed/coco/bench/     # no muestra nada: quedó igual
+```
+
+### Cómo se rearma `clip_bench`
+
+Se rearma desde sus anotaciones, sin los videos: está en el punto 4 de [su ficha](datasets/registry/clip_bench.md).
+
+### Quién lo usa
+
+El plano de medios lee las imágenes y los videos, y el repositorio de experimentos usa la referencia para
+evaluar detecciones y alertas. Los dos los buscan en `../e-ovrt_datasets/`: los repositorios tienen que estar uno al lado del
+otro, en la misma carpeta.
+
+## Documentación
+
+| Si querés… | Andá a |
+|---|---|
+| saber qué tiene cada banco y qué límites tiene | [`bench_v3.md`](datasets/registry/bench_v3.md) y [`clip_bench.md`](datasets/registry/clip_bench.md) |
+| saber cómo se anotaron los videos | [`datasets-videos/`](datasets-videos/README.md) |
+| ver todos los documentos: los vigentes, las decisiones y el archivo | [`datasets/documentation/`](datasets/documentation/README.md) |
 
 ## Licencia
 
@@ -112,9 +160,3 @@ suya, y las imágenes crudas no se versionan acá: se descargan de su origen con
 `datasets/scripts/download/`. La procedencia, la licencia y las condiciones de uso de cada
 fuente están en [`datasets/registry/license_registry.md`](datasets/registry/license_registry.md).
 Antes de redistribuir cualquier derivado, verificar los términos de la fuente que lo originó.
-
-## Remoto
-
-```text
-git@github.com:Pandulc/e-ovrt_datasets.git
-```

@@ -361,7 +361,7 @@ def test_f1_micro_usa_la_misma_convencion_que_prf1(tmp_path, matched, fp, evalua
 # ---------------------------------------------------------------------------
 
 def test_las_medias_declaran_sobre_cuantos_clips_se_calcularon(tmp_path):
-    """`t_alert`/`ttfd`/`sdr` se promedian SOLO sobre los clips que alertaron.
+    """Cada media se promedia sobre los clips que tienen ese valor, y declara su n.
 
     Caso real: la campana `d1_gdinotiny560_edirpair_scene` reporta t_alert = 6611 ms
     promediando 6 de sus 30 clips positivos (24 no alertaron), y `g1` reporta 5236 ms

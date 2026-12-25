@@ -1,8 +1,18 @@
 # Auditoría del GT del BENCH — construction_site_safety
 
+> **Es archivo: el plan de una revisión manual de la referencia del primer banco, que quedó sin hacer.** El banco de hoy es
+> [`bench_v3`](bench_v3.md).
+
+> Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica. No
+> hacen falta para entender esta página.
+
 > **Task 4.3** — Checkpoint humano. Criterio de aprobación: precisión del GT ≥ 95 %.
 
 ## 1. Generación del GT
+
+El script del paso 2, `build_bench_coco.py`, ya no está en el repositorio. Lo que producía sí:
+[`construction_site_safety_bench.json`](../processed/coco/bench/construction_site_safety_bench.json). Los otros dos pasos se
+pueden repetir.
 
 ```bash
 # Paso 1: descargar y convertir
