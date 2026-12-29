@@ -223,6 +223,9 @@ todo él sobre atributos no observables), así que sacarlo endurece el banco.
 
 ## 2. Procedencia
 
+Esta sección es la cadena técnica. El trabajo de anotación contado de punta a punta, con su volumen y cuánto cambió del
+borrador, está en [cómo se anotó el banco de video](../../datasets-videos/docs/como-se-anoto.md).
+
 1. **Rodaje** 2026-07-25, Bloque A, guionado (doc 69 = guion operativo; fichas por
    clip en `datasets-videos/docs/ficha-eventos-rodaje.md`). Fuentes: OAK-D PoE y DVR.
    Consentimientos de los participantes: administrativo del rodaje.
@@ -398,7 +401,8 @@ protocolo, sin cajas) lo abarataría — queda como trabajo futuro.
 sola persona; la anotación se repartió entre los integrantes. Las fichas de los 13 clips
 de obra real dicen quién (`annotator`); en las de los 34 del rodaje ese dato falta. Una doble anotación
 del 20 % daría una estimación del acuerdo sobre unos siete episodios, demasiado
-imprecisa para cambiar ninguna conclusión. En su lugar (octubre de 2026):
+imprecisa para cambiar ninguna conclusión: aun con acuerdo en los siete, sólo se podría
+afirmar que supera el 59 % (intervalo exacto del 95 %). En su lugar (octubre de 2026):
 
 - **revisión dirigida** de los 8 clips del rodaje donde dos registros humanos
   discrepan o la anotación tiene una señal estructural de error, elegidos con

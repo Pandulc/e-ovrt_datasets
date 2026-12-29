@@ -137,6 +137,7 @@ Cómo se evalúa una corrida, con el comando completo, está en el punto «Uso»
 | `videogt/split_cvat_project.py` | Separa por clip una exportación de CVAT que trae el proyecto entero |
 | `videogt/apply_adjudications.py`, `apply_identity_corrections.py`, `apply_attribute_corrections.py` | Aplican las decisiones firmadas en la ficha del clip: cómo se resuelve un tramo dudoso, quién es cada persona y qué lleva puesto |
 | `videogt/derive_clip_gt.py` | Calcula los episodios a partir de la anotación corregida |
+| `videogt/medir_anotacion.py` | Mide cuánto hay anotado y cuánto cambió del borrador; de ahí salen las cifras de [cómo se anotó](../../datasets-videos/docs/como-se-anoto.md) |
 | `videogt/compare_annotations.py` | Compara dos anotaciones del mismo clip |
 | `videogt/revision/` | La página local con la que se hizo la [revisión de octubre de 2026](../registry/revision_dirigida_2026-10/README.md) |
 | `bench/validate_clip_gt.py` | Comprueba que los episodios estén bien formados y coincidan con la lista de clips |

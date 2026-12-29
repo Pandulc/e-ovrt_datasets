@@ -5,6 +5,7 @@ CVAT y cómo cada cosa que dibujás se convierte en el ground-truth (GT) del ban
 Es el complemento conceptual de [`../GUIA-CVAT.md`](../GUIA-CVAT.md), que es la
 guía operativa paso a paso (levantar el servicio, importar, exportar). Si querés
 "qué botón toco", andá a la guía; si querés "por qué esto funciona así", quedate acá.
+Cuánto trabajo fue y qué cambió está en [`como-se-anoto.md`](como-se-anoto.md).
 
 El diseño original del laboratorio, de julio de 2026, quedó en el archivo:
 [`video-gt-lab-design`](../../docs/_archive/superpowers/specs/2026-07-11-video-gt-lab-design.md).
@@ -258,11 +259,11 @@ tocar CVAT (los valores usados quedan registrados en el `provenance` del GT). En
   de verdad que el sistema debería alertar.
 - Intervalo **< persistencia mínima** → **evento sub-umbral**
   (`sub_threshold_events[]`): un transitorio que el sistema **no** debe alertar.
-  Igual se registra, porque sirve para verificar que el motor **no** dispara de más.
+  Igual se registra, porque sirve para ver si el motor dispara de más. Si alerta ahí,
+  el evaluador lo cuenta aparte (`sub_threshold_count`): no es acierto ni falsa alarma.
 
 Por eso importa buscar transiciones cortas que el suavizado del detector pudo
-comerse: esos transitorios sub-umbral son parte del GT (verifican los falsos
-positivos del motor).
+comerse: esos transitorios sub-umbral son parte del GT.
 
 ### 5.3 Nivel escena (scene) vs sujeto (subject)
 
@@ -373,8 +374,8 @@ sub-umbrales (el episodio real **desaparece del GT**). Regla:
 
 ### 7.2 Inicio de violación: sesgo temprano
 
-La ventana de matching del evaluador es `[start + persistencia, start + techo]` y
-el techo es holgado (10 s CR-01 / 20 s CR-02). Consecuencia asimétrica: marcar el
+La ventana de matching del evaluador es `[start + persistencia, start + techo]`, con
+0,5 s de tolerancia en cada extremo, y el techo es holgado (10 s CR-01 / 20 s CR-02). Consecuencia asimétrica: marcar el
 inicio **tarde** puede dejar la alerta del motor fuera de la ventana (cuenta
 `missed` **y** FP a la vez); marcarlo temprano solo consume techo. Regla: la
 transición a `false` va en el **primer frame donde plausiblemente empieza** la
@@ -458,7 +459,8 @@ Los comandos concretos de export/derive/validate están en
 - **`unknown`:** estado "no evaluable"; nunca fabrica una infracción. Default y estado seguro.
 - **CR-01 / CR-02:** condición casco (`has_helmet`) / chaleco (`has_vest`).
 - **Episodio:** violación que supera la persistencia mínima; el motor debería alertarla.
-- **Sub-umbral:** violación demasiado corta; el motor **no** debe alertarla (verifica FP).
+- **Sub-umbral:** violación demasiado corta; el motor **no** debe alertarla. Si lo hace, se
+  cuenta aparte, no como falsa alarma.
 - **CFR:** constant frame rate; garantiza que `frame → ms` sea exacto.
 - **clip_gt.v2:** el JSON de GT final que produce la derivación.
 - **`source_id`:** identidad de la fuente del clip (convención: `= clip_id`); la costura que permite al evaluador matchear alertas contra episodios.

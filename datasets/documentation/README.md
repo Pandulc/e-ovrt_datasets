@@ -42,6 +42,7 @@ que quedaron como archivo.
 |---|---|
 | [`clip_bench.md`](../registry/clip_bench.md) | El banco: qué clips tiene, cuántos episodios y desde cuándo, qué límites tiene y cómo se rearma |
 | [`datasets-videos/README.md`](../../datasets-videos/README.md) | El laboratorio de anotación: las etapas, de la grabación al banco |
+| [`como-se-anoto.md`](../../datasets-videos/docs/como-se-anoto.md) | Cómo se anotó el banco de video: qué se hizo, cuánto trabajo fue y qué límites tiene |
 | [`datasets-videos/GUIA-CVAT.md`](../../datasets-videos/GUIA-CVAT.md) | Paso a paso para corregir un clip en CVAT, la herramienta de anotación |
 | [`etiquetado-cvat.md`](../../datasets-videos/docs/etiquetado-cvat.md) | Con qué criterio se anota: qué se marca, qué no y cómo se resuelve un caso dudoso |
 

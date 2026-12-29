@@ -8,6 +8,7 @@ sin chaleco (CR-02). Esos tramos se llaman *episodios*. Cuando un clip está lis
 |---|---|
 | saber qué clips tiene el banco, cuántos episodios y con qué límites | [`clip_bench.md`](../datasets/registry/clip_bench.md) |
 | corregir un clip en CVAT, paso a paso | [`GUIA-CVAT.md`](GUIA-CVAT.md) |
+| saber cómo se anotó el banco y cuánto trabajo fue | [`docs/como-se-anoto.md`](docs/como-se-anoto.md) |
 | saber con qué criterio se anota | [`docs/etiquetado-cvat.md`](docs/etiquetado-cvat.md) |
 | leer el diseño original del laboratorio, de julio de 2026 (archivo) | [`video-gt-lab-design`](../docs/_archive/superpowers/specs/2026-07-11-video-gt-lab-design.md) |
 

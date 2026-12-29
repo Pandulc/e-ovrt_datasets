@@ -33,13 +33,13 @@ from videogt.cvat_xml import attribute_states  # noqa: E402
 
 CONDITIONS = {"CR-01": "has_helmet", "CR-02": "has_vest"}
 # Alineado con el pattern set OFICIAL del motor (control-plane
-# configs/patterns/cr01_cr02_v2.yaml, que cita la Tabla 24/D.4 del informe:
+# configs/patterns/cr01_cr02_v2.yaml, rangos por severidad del informe, §17.1.5.2:
 # CR-01 high confirm_after_ms=4000, CR-02 medium confirm_after_ms=7000).
 # Si este default y el motor divergen, los intervalos entre ambos umbrales se
 # clasifican como episodios que el motor nunca confirma -> falsos `missed` y
 # recall deprimido. Ante la duda, pasar --pattern-set explicito.
 DEFAULT_PATTERN_SET_MS = {"CR-01": 4000, "CR-02": 7000}
-# A1 — gate de dimensionamiento (doc 57 §6.5/§6.7, Tabla 35/D.4). Para que un
+# A1 — gate de dimensionamiento (doc 57 §6.5/§6.7, Tabla 24 del informe). Para que un
 # episodio sea evaluable sin censura temporal el clip debe extenderse hasta el
 # borde superior de `t_alert-system` de su patrón MÁS resolve MÁS una cola. Esto
 # NO es la persistencia (confirm_after_ms del pattern set) — es el techo de la

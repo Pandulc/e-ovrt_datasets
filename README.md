@@ -93,9 +93,9 @@ comprobar que es el mismo con el que se midió.
 | `clip_bench`, video | ¿La plataforma avisa cuando corresponde? | 47 clips, 34 de un rodaje propio con guion y 13 de obra real, con 35 episodios de falta de casco o de chaleco | [`clip_bench.md`](datasets/registry/clip_bench.md) |
 
 **Quién hizo la referencia de los videos.** Un modelo propuso las cajas y una persona corrigió cada clip en CVAT, un programa de
-anotación. Los clips se repartieron entre los integrantes del equipo y no hubo una segunda anotación independiente: está dicho
-en [las limitaciones](datasets/registry/clip_bench.md#l2--sin-doble-anotación-al-azar-revisión-dirigida-en-su-lugar-sin-kappa) y
-[cómo se anotó](https://github.com/simonll4/e-ovrt-vdp/blob/main/evidencia/material-de-video.md).
+anotación. Son 274 trayectorias de persona y unas 200.000 cajas; del borrador del modelo salían 103 episodios y en la referencia
+quedaron 35. Los clips se repartieron entre los integrantes del equipo y no hubo una segunda anotación independiente. El trabajo
+completo, con sus límites, está en [cómo se anotó el banco de video](datasets-videos/docs/como-se-anoto.md).
 
 Las métricas de imágenes se dan por fuente y en conjunto, nunca solo en conjunto. El archivo
 `construction_site_safety_bench.json`, de 196 imágenes, es el primer banco: se conserva como historia y no se usa para medir.
