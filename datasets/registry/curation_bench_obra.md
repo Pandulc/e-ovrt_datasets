@@ -63,9 +63,9 @@ esas fotos, con las mismas detecciones:
 - **El orden de los modelos es el mismo.** El mAP50 en obra pasa de 0,503 a 0,514 con Grounding DINO tiny, de 0,464 a 0,469
   con base y de 0,405 a 0,417 con YOLOE-26x.
 - **Deducir la falta sigue dando mejor que pedirla con una frase.** Con Grounding DINO tiny
-  ([PER-01](https://github.com/simonll4/e-ovrt_experimental-setup/tree/main/results/gen2/PER-01)), la F1 de «sin casco» pasa de 0,408 contra 0,189 a 0,333 contra 0,150, y la de
+  ([PER-01](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/tree/main/results/gen2/PER-01)), la F1 de «sin casco» pasa de 0,408 contra 0,189 a 0,333 contra 0,150, y la de
   «sin chaleco», de 0,479 contra 0,418 a 0,492 contra 0,426. Con base
-  ([PER-02](https://github.com/simonll4/e-ovrt_experimental-setup/tree/main/results/gen2/PER-02)) pasa lo mismo: 0,324 contra 0,143 y 0,557 contra 0,355.
+  ([PER-02](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/tree/main/results/gen2/PER-02)) pasa lo mismo: 0,324 contra 0,143 y 0,557 contra 0,355.
 
 Lo que sí cambia es cuánto pesan estas fotos en la cabeza descubierta: 26 de los 60 casos no son de obra. En la mitad con que
 se informa el estado por persona quedan 17, en lugar de 28.

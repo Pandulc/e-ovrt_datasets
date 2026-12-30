@@ -13,7 +13,7 @@ cuatro: `person` (persona), `helmet` (casco), `vest` (chaleco) y `bare_head` (ca
 Las imágenes no están en git: [cómo se bajan](../scripts/download/README.md). Las licencias completas están en el
 [registro de licencias](../registry/license_registry.md) y las carpetas de cada una, en
 [cómo está organizado el repositorio](estructura-repositorio.md). El ajuste fino se hizo en el
-[repositorio de experimentos](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/finetuning/README.md).
+[repositorio de experimentos](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/blob/main/finetuning/README.md).
 
 ## Construction Site Safety
 

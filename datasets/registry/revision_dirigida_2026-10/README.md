@@ -146,6 +146,6 @@ sensible a la precisión del inicio anotado**; las demás conclusiones comparati
 Estas cifras son de la etapa de desarrollo, con el primer algoritmo de seguimiento de personas. Los resultados finales usan
 esta misma referencia corregida y otro algoritmo, BoT-SORT: la F1 es 0,955 por persona y 0,841 por escena, y la ventaja se
 sostiene en el 100 % de las referencias simuladas con los bordes corridos hasta medio segundo
-([GT-02](https://github.com/simonll4/e-ovrt_experimental-setup/tree/main/results/gen2/GT-02)). Esa ventaja junta dos
+([GT-02](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/tree/main/results/gen2/GT-02)). Esa ventaja junta dos
 cosas: llevar la cuenta de cada identidad por separado y no juzgar a quien se ve con poca confianza. Ninguna de las dos, por separado, se
-distingue de cero ([DEN-07](https://github.com/simonll4/e-ovrt_experimental-setup/tree/main/results/gen2/DEN-07)).
+distingue de cero ([DEN-07](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/tree/main/results/gen2/DEN-07)).

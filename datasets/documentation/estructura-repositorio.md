@@ -167,8 +167,8 @@ Los repositorios se buscan entre sí por su nombre, un nivel más arriba. Tienen
 └── e-ovrt_experimental-setup/
 ```
 
-- El [plano de medios](https://github.com/simonll4/e-ovrt_media-plane) lee las imágenes desde
+- El [plano de medios](https://github.com/simonll4/e-ovrt-vdp-media-plane) lee las imágenes desde
   `../e-ovrt_datasets/datasets/raw/…`. Lee solo la carpeta que se le indica, sin entrar en sus subcarpetas: hay que darle la
   que tiene las imágenes adentro. En Docker ve este repositorio en `/e-ovrt_datasets`.
-- El [repositorio de experimentos](https://github.com/simonll4/e-ovrt_experimental-setup) evalúa con los scripts y las
+- El [repositorio de experimentos](https://github.com/simonll4/e-ovrt-vdp-experimental-setup) evalúa con los scripts y las
   referencias de acá. Su consola web muestra los clips y los episodios del banco, y lee las fichas de `datasets-videos/`.

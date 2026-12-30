@@ -7,8 +7,8 @@ arman.**
 > obra y avisa cuando una persona está sin casco o sin chaleco de alta visibilidad.
 >
 > [Qué es el proyecto](https://github.com/simonll4/e-ovrt-vdp) ·
-> [Resultados finales](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/results/README.md) ·
-> [Levantar la plataforma completa](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/infra/platform/README.md) ·
+> [Resultados finales](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/blob/main/results/README.md) ·
+> [Levantar la plataforma completa](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/blob/main/infra/platform/README.md) ·
 > [El informe](https://github.com/simonll4/e-ovrt-vdp/blob/main/informe/README.md)
 
 Recibe conjuntos públicos de imágenes y videos propios y de obra real, los lleva a un mismo vocabulario y arma los dos
@@ -21,10 +21,10 @@ eso se ocupan los otros repositorios.
 | Repositorio | Qué hace | Puerto |
 |---|---|---|
 | [e-ovrt-vdp](https://github.com/simonll4/e-ovrt-vdp) | La portada: qué es el proyecto, cómo funciona y qué resultados dio | — |
-| [e-ovrt_media-plane](https://github.com/simonll4/e-ovrt_media-plane) | Plano de medios: recibe video o imágenes y detecta personas, cascos y chalecos | `:8080` |
+| [e-ovrt-vdp-media-plane](https://github.com/simonll4/e-ovrt-vdp-media-plane) | Plano de medios: recibe video o imágenes y detecta personas, cascos y chalecos | `:8080` |
 | [e-ovrt_control-plane](https://github.com/Pandulc/e-ovrt_control-plane) | Plano de control: aplica las reglas y confirma la alerta cuando la falta se sostiene | `:8081` |
-| [e-ovrt_alert-distribution](https://github.com/simonll4/e-ovrt_alert-distribution) | Distribución: entrega cada alerta confirmada por MQTT | `:8082` |
-| [e-ovrt_experimental-setup](https://github.com/simonll4/e-ovrt_experimental-setup) | Experimentos, resultados, consola web y despliegue de la plataforma completa | `:8090` |
+| [e-ovrt-vdp-alert-distribution](https://github.com/simonll4/e-ovrt-vdp-alert-distribution) | Distribución: entrega cada alerta confirmada por MQTT | `:8082` |
+| [e-ovrt-vdp-experimental-setup](https://github.com/simonll4/e-ovrt-vdp-experimental-setup) | Experimentos, resultados, consola web y despliegue de la plataforma completa | `:8090` |
 | **[e-ovrt_datasets](https://github.com/Pandulc/e-ovrt_datasets)** | **Datos: bancos de evaluación, anotaciones de referencia y los scripts que los arman** ← este repositorio | — |
 
 ## Probarlo
@@ -58,7 +58,7 @@ fallas. Las pruebas que necesitan las anotaciones originales de una fuente se sa
 
 **Lo que pide algo más:** bajar las imágenes (`curl`, `unzip` y una clave gratuita de Roboflow), preparar un video nuevo
 (`ffmpeg`), hacer su primera anotación automática (una GPU y el
-[plano de medios](https://github.com/simonll4/e-ovrt_media-plane)) y corregirla a mano (CVAT, una herramienta de anotación
+[plano de medios](https://github.com/simonll4/e-ovrt-vdp-media-plane)) y corregirla a mano (CVAT, una herramienta de anotación
 de video).
 
 ## Qué hay en cada carpeta

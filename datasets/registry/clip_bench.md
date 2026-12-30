@@ -264,7 +264,7 @@ borrador, está en [cómo se anotó el banco de video](../../datasets-videos/doc
 
 **Los resultados finales** se midieron con los 47 clips y la referencia vigente
 (`clip_bench.sha256` = `df45a01c…`): están en
-[e-ovrt_experimental-setup](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/results/README.md).
+[e-ovrt-vdp-experimental-setup](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/blob/main/results/README.md).
 La tabla que sigue es de la **etapa de desarrollo** (agosto de 2026), con la referencia
 anterior; las carpetas son de ese mismo repositorio.
 
@@ -333,7 +333,7 @@ El denominador de FAR/hora exige negativos de ≥5 min (doc 57 §3.2, gate G1).
 
 Las falsas alarmas y las tasas por hora que se citan en este punto son de la etapa de
 desarrollo (agosto de 2026). Las vigentes están en los
-[resultados finales](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/results/README.md).
+[resultados finales](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/blob/main/results/README.md).
 Lo que no cambió es el límite del material: el único clip de más de cinco minutos sin
 infracciones dura 6 min 10 s.
 
@@ -415,7 +415,7 @@ afirmar que supera el 59 % (intervalo exacto del 95 %). En su lugar (octubre de 
 - **análisis de sensibilidad a los bordes** (GT-02): cuánto cambia cada conclusión
   si la referencia tuviera los bordes corridos (piloto 134 en el cuaderno interno; el
   resultado final, en
-  [`results/gen2/GT-02`](https://github.com/simonll4/e-ovrt_experimental-setup/tree/main/results/gen2/GT-02)).
+  [`results/gen2/GT-02`](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/tree/main/results/gen2/GT-02)).
 
 **Lo que sigue sin existir:** un coeficiente de acuerdo entre anotadores. Mitigaciones
 que sí existen y conviene citar:

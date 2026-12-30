@@ -2,7 +2,7 @@
 
 > **Es archivo: un plan de agosto de 2026.** Cuenta cómo estaba todo antes de entrenar. El ajuste fino ya se hizo y esa rama
 > está cerrada: qué se entrenó, qué dio y por qué no se adoptó está en
-> [`finetuning/`](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/finetuning/README.md), en el repositorio de
+> [`finetuning/`](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/blob/main/finetuning/README.md), en el repositorio de
 > experimentos.
 >
 > Las menciones a «docs/operacion», «doc N» o a una ADR sin enlace son del cuaderno interno del equipo, que no se publica. No
@@ -222,7 +222,7 @@ completa. No debe subir un arbol de symlinks que apunte de vuelta a esta maquina
 
 El trainer de probing precomputa embeddings para las cuatro clases, fusiona el head y
 entrena sus proyecciones finales. En cambio, el
-[`YOLOEUltralyticsAdapter`](https://github.com/simonll4/e-ovrt_media-plane/blob/main/src/eovrt_media/models/yoloe_adapter.py)
+[`YOLOEUltralyticsAdapter`](https://github.com/simonll4/e-ovrt-vdp-media-plane/blob/main/src/eovrt_media/models/yoloe_adapter.py)
 del media-plane llama `set_classes()` cuando cambia el plan de prompts.
 
 Por eso falta comprobar explicitamente:
@@ -258,7 +258,7 @@ T1 queda listo solo cuando se cumpla todo esto:
 
 Los checkpoints `grounding-dino-tiny` y `grounding-dino-base` estan disponibles localmente
 en layout Hugging Face. El media-plane los consume mediante
-[`GroundingDinoHFAdapter`](https://github.com/simonll4/e-ovrt_media-plane/blob/main/src/eovrt_media/models/grounding_dino_adapter.py),
+[`GroundingDinoHFAdapter`](https://github.com/simonll4/e-ovrt-vdp-media-plane/blob/main/src/eovrt_media/models/grounding_dino_adapter.py),
 que usa `AutoProcessor` y `AutoModelForZeroShotObjectDetection.from_pretrained()`.
 
 Ese camino es hoy **serving, no training**. No existe en los repos:

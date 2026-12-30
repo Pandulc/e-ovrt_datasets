@@ -35,7 +35,7 @@ Dos programas las buscan exactamente en esta carpeta. Moverlas a una subcarpeta 
 | Quién | Cómo las busca |
 |---|---|
 | `datasets/scripts/bench/promote_clip.py` | `<clip_id>.clip.yaml`; sin la ficha no copia el clip al banco |
-| La consola web de [e-ovrt_experimental-setup](https://github.com/simonll4/e-ovrt_experimental-setup) | todas las `*.clip.yaml`, sin entrar en subcarpetas; y escribe acá las nuevas |
+| La consola web de [e-ovrt-vdp-experimental-setup](https://github.com/simonll4/e-ovrt-vdp-experimental-setup) | todas las `*.clip.yaml`, sin entrar en subcarpetas; y escribe acá las nuevas |
 
 ### Qué dice la ficha
 
@@ -103,7 +103,7 @@ número de cuadro a tiempo.
 
 ### Etapa 1: primera anotación, automática
 
-La hace el [plano de medios](https://github.com/simonll4/e-ovrt_media-plane), en una máquina con GPU:
+La hace el [plano de medios](https://github.com/simonll4/e-ovrt-vdp-media-plane), en una máquina con GPU:
 
 ```bash
 cd ../e-ovrt_media-plane

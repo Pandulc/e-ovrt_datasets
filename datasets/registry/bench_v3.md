@@ -115,7 +115,7 @@ El análisis, sus intervalos de confianza y el script que lo reproduce están en
   tienen ninguna caja de casco encima; de las 120 «con chaleco», 42 no tienen una de chaleco. Ahí entran personas a las
   que no se les ve la cabeza o el torso, y otras que la fuente no marcó. Si el sistema señala una falta en una de ellas,
   cuenta como error, así que la precisión por persona en estas fotos queda subestimada. Sin contarlas, la F1 de «sin casco»
-  en [PER-01](https://github.com/simonll4/e-ovrt_experimental-setup/tree/main/results/gen2/PER-01) pasa de
+  en [PER-01](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/tree/main/results/gen2/PER-01) pasa de
   0,408 a 0,488 y la de «sin chaleco», de 0,479 a 0,493; la conclusión es la misma. En `shel5k` no pasa: la fuente marca a
   cada persona con casco o sin casco.
 - `bench_obra` · **la caja de `bare_head` no es la misma que en `shel5k`** (✎ 2026-11-23). La
@@ -158,7 +158,7 @@ Reportar SIEMPRE por estrato y agregado (nunca solo el agregado): un modelo pued
 distinto en 416×416 uniforme que en `bench_obra` de resolución variable. El agregado
 ponderado por n es el número de cierre; el desglose por estrato es el diagnóstico.
 
-Se evalúa desde el [plano de medios](https://github.com/simonll4/e-ovrt_media-plane), **una
+Se evalúa desde el [plano de medios](https://github.com/simonll4/e-ovrt-vdp-media-plane), **una
 corrida por estrato, nunca una sola con todas las imágenes**. Por ejemplo, una corrida sobre
 las 62 imágenes de `test` del núcleo de obra:
 

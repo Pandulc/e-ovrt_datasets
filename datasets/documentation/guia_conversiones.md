@@ -53,7 +53,7 @@ En los tres formatos las clases se numeran igual: 0 `person`, 1 `helmet`, 2 `ves
 **No hay que entrenar directamente con la carpeta `yolo/`.** Ultralytics busca las etiquetas al lado de cada imagen, y las
 listas apuntan a las imágenes originales: tomaría las etiquetas de la fuente, con otras clases, o ninguna. Antes hay que
 copiar las imágenes y las etiquetas convertidas a una carpeta nueva. Así se hizo para el
-[ajuste fino](https://github.com/simonll4/e-ovrt_experimental-setup/blob/main/finetuning/README.md).
+[ajuste fino](https://github.com/simonll4/e-ovrt-vdp-experimental-setup/blob/main/finetuning/README.md).
 
 ## Cómo se reparten en `train`, `val` y `test`
 
