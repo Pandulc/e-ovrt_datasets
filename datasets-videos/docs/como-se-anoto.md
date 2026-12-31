@@ -50,7 +50,7 @@ esas fechas.
 ## Qué se hizo, paso a paso
 
 1. **Preparar el video.** Se recorta, se lleva a 30 cuadros por segundo fijos y se guarda su huella. Sin eso no se puede pasar
-   de número de cuadro a tiempo.
+   de número de cuadro a tiempo. La cámara IP grabó a 15: en sus 8 clips, cada cuadro queda dos veces.
 2. **Un borrador automático.** Un detector, Grounding DINO base, propuso las cajas y si había casco y chaleco; ByteTrack las
    unió en trayectorias. No se usó el modelo del perfil operativo, para no medirlo contra sus propias cajas. Es de la misma
    familia y también se evalúa, como contraste: el sesgo se reduce, no se elimina.

@@ -227,7 +227,8 @@ Esta sección es la cadena técnica. El trabajo de anotación contado de punta a
 borrador, está en [cómo se anotó el banco de video](../../datasets-videos/docs/como-se-anoto.md).
 
 1. **Rodaje** 2026-07-25, Bloque A, guionado (doc 69 = guion operativo; fichas por
-   clip en `datasets-videos/docs/ficha-eventos-rodaje.md`). Fuentes: OAK-D PoE y DVR.
+   clip en `datasets-videos/docs/ficha-eventos-rodaje.md`). Fuentes: OAK-D PoE (26 clips) y DVR, la cámara
+   IP (8), que graba a 15 cuadros por segundo: al llevarla a 30, cada cuadro queda dos veces.
    Consentimientos de los participantes: administrativo del rodaje.
 2. **Etapa 0** — `prepare_clip.sh`: normalización a CFR sin audio + `.info.json`
    (fps entero, `n_frames`, sha256). Sin esto el mapeo frame↔ms no es exacto.
